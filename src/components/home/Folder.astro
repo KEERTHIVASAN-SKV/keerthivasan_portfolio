@@ -43,8 +43,8 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
             style={`--i:${i};--left:${pos.left};--top:${pos.top};--r:${pos.r}deg;--card:${project.card.paper};--accent:${project.card.accent}`}
           >
             <span class="folder-card__num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="folder-card__kind">{project.kind}</span>
             <span class="folder-card__name">{project.name}</span>
+            <span class="folder-card__kind">{project.kind}</span>
             <span class="folder-card__foot">
               <span class="folder-card__dot" />
               {project.status.label} · {project.year}
@@ -137,16 +137,19 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
     top: calc(var(--top) * 1cqi);
     left: calc(var(--left) * 1cqi);
     display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
-      'num kind'
-      'name name'
-      'foot foot';
-    gap: 1.2cqi 1cqi;
+      'num'
+      'name'
+      'kind'
+      'foot';
+    gap: 1cqi;
     width: 26cqi;
     height: 36cqi;
-    padding: 2cqi 2.2cqi;
+    /* The next card overlaps this one's right edge, so keep text clear of it. */
+    padding: 2cqi 5cqi 2cqi 2.2cqi;
+    text-align: left;
     border-top: 0.55cqi solid var(--accent);
     border-radius: 1.6cqi;
     background: var(--card);
@@ -177,10 +180,8 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
 
   .folder-card__kind {
     grid-area: kind;
-    overflow: hidden;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    line-height: 1.35;
   }
 
   .folder-card__name {
@@ -315,7 +316,8 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
     .folder-card {
       top: calc(12cqi + var(--i) * 8.6cqi);
       left: calc(5cqi + var(--i) * 1.6cqi);
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
       grid-template-areas:
         'num name'
         'kind kind'
@@ -334,10 +336,6 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
     .folder-card__kind,
     .folder-card__foot {
       font-size: 10px;
-    }
-
-    .folder-card__kind {
-      text-align: left;
     }
 
     .folder-card__name {

@@ -121,11 +121,14 @@ const { screenshot, placeholder, address } = project.window;
     background: #0d1020;
   }
 
+  /* Scaled from the top edge so the screenshot starts uncropped; parallax.ts
+     then slides it up by at most 5% while the window scrolls past. */
   .window__view :global(.window__img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top center;
+    transform-origin: top center;
     scale: 1.06;
     translate: 0 var(--shift, 0%);
     will-change: translate;

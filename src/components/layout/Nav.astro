@@ -112,6 +112,15 @@ const links = [
     list-style: none;
   }
 
+  /* The nav is always a light pill, so its button stays dark on every page. */
+  .nav :global(.nav__email) {
+    --btn-bg: var(--ink);
+    --btn-fg: var(--paper);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 1px 2px rgba(0, 0, 0, 0.22);
+  }
+
   .nav__links a {
     display: inline-flex;
     align-items: center;

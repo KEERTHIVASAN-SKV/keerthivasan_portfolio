@@ -213,12 +213,15 @@ const nightClouds = [
     inset: 0;
   }
 
+  /* Bright clouds are gone before any heading switches to light ink (which
+     starts around stage 1.3), so light text never sits on a white cloud.
+     Keep these in step with paintDecor() in src/scripts/sky.ts. */
   .sky__clouds--day {
-    opacity: clamp(0, (3.2 - var(--sky-p, 0)) / 1.6, 1);
+    opacity: clamp(0, (1.25 - var(--sky-p, 0)) / 0.55, 1);
   }
 
   .sky__clouds--night {
-    opacity: clamp(0, (var(--sky-p, 0) - 2.6) / 1.4, 1);
+    opacity: clamp(0, (var(--sky-p, 0) - 1.6) / 1.2, 1);
   }
 
   .sky__parallax {

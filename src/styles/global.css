@@ -421,6 +421,13 @@ html:not(.js) [data-band] {
   color: var(--light-2);
 }
 
+/* Paper keeps its own (light) styling on night pages. */
+.on-night .paper .tag {
+  border-color: var(--hairline);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink-2);
+}
+
 /* ==========================================================================
    Paper
    ========================================================================== */

@@ -76,7 +76,6 @@ const person = {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap.xml" />
 
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-hand" />
@@ -86,8 +85,10 @@ const person = {
 
     <!--
       Runs before first paint: marks JS as available and paints the starting sky.
-      On a night page reached from the home page, it starts from the sky the
-      visitor just left so the colour change reads as one continuous evening.
+      On a night page reached from the home page, the sky starts closer to where
+      the visitor left it and eases into night, so it reads as one evening. It
+      never starts lighter than the violet stage (2.5), where the page's light
+      text still has enough contrast.
     -->
     <script is:inline define:vars={{ stages }}>
       (function () {
@@ -101,8 +102,8 @@ const person = {
             if (raw) {
               sessionStorage.removeItem('sky:handoff');
               var h = JSON.parse(raw);
-              if (Date.now() - h.t < 8000 && h.p >= 0 && h.p < last) {
-                p = h.p;
+              if (Date.now() - h.t < 8000 && h.p >= 0 && h.p < last - 0.5) {
+                p = Math.max(h.p, 2.5);
                 d.setAttribute('data-sky-from', String(p));
               }
             }

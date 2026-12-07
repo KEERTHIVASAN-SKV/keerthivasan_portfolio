@@ -12,10 +12,11 @@ export function initWindowParallax(): void {
     const vh = window.innerHeight;
     for (const view of visible) {
       const rect = view.getBoundingClientRect();
-      // -1 when the window is below the viewport centre, 1 when above it. The
-      // image lags slightly behind its frame as the page scrolls.
-      const t = (vh / 2 - (rect.top + rect.height / 2)) / (vh / 2 + rect.height / 2);
-      view.style.setProperty('--shift', `${(Math.max(-1, Math.min(1, t)) * 2.5).toFixed(2)}%`);
+      // 0 while the window is entering from below, 1 once it has passed the
+      // top. The screenshot drifts up inside its frame by up to 5%, which the
+      // 1.06 scale in ProjectWindow.astro keeps covered.
+      const t = (vh - rect.top) / (vh + rect.height);
+      view.style.setProperty('--shift', `${(Math.max(0, Math.min(1, t)) * -5).toFixed(2)}%`);
     }
   };
 

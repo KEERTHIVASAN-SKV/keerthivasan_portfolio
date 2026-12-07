@@ -19,7 +19,7 @@ import { NIGHT, SKY_STAGES, pickInk, rgbToHex, skyAt, skyColorAt, type InkName }
 
 const HANDOFF_KEY = 'sky:handoff';
 const PARALLAX = 0.12;
-const HANDOFF_MS = 1400;
+const HANDOFF_MS = 1100;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(Math.max(v, min), max);
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
@@ -62,10 +62,12 @@ export function initSky(): void {
 
   const setVar = (name: string, value: string): void => sky.style.setProperty(name, value);
 
+  // Stars from the toolkit stage on. Bright clouds leave before any text needs
+  // light ink; the darker night clouds take over from the experience stage.
   const paintDecor = (p: number): void => {
     if (stars) stars.style.opacity = String(clamp((p - 2.4) / 1.6, 0, 1));
-    if (cloudsDay) cloudsDay.style.opacity = String(clamp((3.2 - p) / 1.6, 0, 1));
-    if (cloudsNight) cloudsNight.style.opacity = String(clamp((p - 2.6) / 1.4, 0, 1));
+    if (cloudsDay) cloudsDay.style.opacity = String(clamp((1.25 - p) / 0.55, 0, 1));
+    if (cloudsNight) cloudsNight.style.opacity = String(clamp((p - 1.6) / 1.2, 0, 1));
   };
 
   const paintInk = (p: number): void => {
@@ -208,13 +210,23 @@ export function initSky(): void {
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     // Hand the current sky to the next page so the evening continues there.
-    window.addEventListener('pagehide', () => {
+    // Saved on click (before the navigation starts) with pagehide as a backup.
+    const saveHandoff = (): void => {
       try {
         sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ p: current, t: Date.now() }));
       } catch {
         /* Storage can be unavailable; the next page then simply starts at night. */
       }
-    });
+    };
+    document.addEventListener(
+      'click',
+      (event) => {
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+        if (link && link.origin === window.location.origin && link.pathname !== window.location.pathname) saveHandoff();
+      },
+      { capture: true },
+    );
+    window.addEventListener('pagehide', saveHandoff);
   } else {
     const from = root.dataset.skyFrom;
     if (from !== undefined && !reduce.matches) {
