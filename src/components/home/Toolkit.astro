@@ -1,0 +1,133 @@
+---
+/** Toolkit: one index card, typeset. No bars, no percentages, no logo walls. */
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import { toolkit, toolkitNote } from '@content/toolkit';
+import { sections } from '@content/site';
+import { bandFor } from '@lib/bands';
+
+const band = bandFor('toolkit');
+---
+
+<section class="section toolkit" id="toolkit" aria-labelledby="toolkit-title" data-sky-stage={band.stage} data-band style={band.style}>
+  <div class="container-narrow">
+    <SectionHeading id="toolkit-title" eyebrow={sections.toolkit.eyebrow} title={sections.toolkit.title} ink={band.ink} />
+
+    <div class="toolkit__card-wrap" data-reveal>
+      <div class="paper index-card">
+        <header class="index-card__head">
+          <span class="mono">Index card · Toolkit</span>
+          <span class="mono">{String(toolkit.length).padStart(2, '0')} groups</span>
+        </header>
+        <dl class="index-card__rows">
+          {
+            toolkit.map((group) => (
+              <div class="index-card__row">
+                <dt class="mono">{group.label}</dt>
+                <dd>
+                  <ul class="index-card__items" role="list">
+                    {group.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="index-card__note"><span aria-hidden="true">*</span> {toolkitNote}</p>
+      </div>
+    </div>
+
+    <p class="toolkit__more">
+      <a class="btn btn--secondary" href="/work">
+        {sections.toolkit.workLink}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .index-card {
+    --margin-line: rgba(200, 97, 91, 0.45);
+    --ruling: rgba(64, 92, 140, 0.16);
+    padding: 0 0 clamp(20px, 3vw, 28px);
+    rotate: -0.8deg;
+    overflow: hidden;
+  }
+
+  .index-card__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px clamp(20px, 4vw, 40px) 14px;
+    border-bottom: 2px solid var(--margin-line);
+    color: var(--ink-3);
+  }
+
+  .index-card__rows {
+    margin: 0;
+  }
+
+  .index-card__row {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.34fr) 1fr;
+    gap: 6px 24px;
+    align-items: baseline;
+    padding: 18px clamp(20px, 4vw, 40px);
+    background-image: linear-gradient(to right, var(--ruling) 0 6px, transparent 6px 11px);
+    background-size: 11px 1.5px;
+    background-repeat: repeat-x;
+    background-position: bottom left;
+  }
+
+  .index-card__row dt {
+    color: var(--ink-3);
+  }
+
+  .index-card__row dd {
+    margin: 0;
+  }
+
+  .index-card__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    font-weight: 560;
+    letter-spacing: -0.015em;
+  }
+
+  .index-card__items li:not(:last-child)::after {
+    content: '·';
+    margin: 0 0.55em;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  .index-card__note {
+    padding: 18px clamp(20px, 4vw, 40px) 0;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+
+  .toolkit__more {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(40px, 5vw, 56px);
+  }
+
+  @media (max-width: 640px) {
+    .index-card {
+      rotate: -0.4deg;
+    }
+
+    .index-card__row {
+      grid-template-columns: 1fr;
+      padding-block: 16px;
+    }
+  }
+</style>

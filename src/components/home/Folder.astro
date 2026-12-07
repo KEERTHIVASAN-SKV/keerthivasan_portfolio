@@ -1,0 +1,367 @@
+---
+/**
+ * The grid-paper folder: the hero's main visual and the way into /work.
+ * One index card per project peeks out of the top; on hover they rise, on
+ * click they fly out and the work page opens (src/scripts/folder.ts).
+ * Desktop fans the cards out side by side; phones stack them like file tabs.
+ */
+import Icon from '@components/ui/Icon.astro';
+import { projects } from '@content/projects';
+import { hero } from '@content/site';
+
+interface Props {
+  class?: string;
+  style?: string;
+}
+
+const { class: className, style } = Astro.props;
+
+const fan = [
+  { left: 5, top: 7.2, r: -4 },
+  { left: 27, top: 5.4, r: 2.2 },
+  { left: 49, top: 7.8, r: -1.6 },
+  { left: 70, top: 6, r: 3.4 },
+];
+const names = projects.map((p) => p.name);
+const label = `${hero.folderLabel}: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const years = [...new Set(projects.map((p) => p.year))].sort();
+const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` : years[0];
+---
+
+<a class:list={['folder', className]} href="/work" aria-label={label} data-folder style={style}>
+  <span class="folder__back" aria-hidden="true">
+    <span class="folder__tab mono">Work · {yearRange}</span>
+  </span>
+
+  <span class="folder__cards" aria-hidden="true">
+    {
+      projects.map((project, i) => {
+        const pos = fan[i % fan.length]!;
+        return (
+          <span
+            class="folder-card"
+            style={`--i:${i};--left:${pos.left};--top:${pos.top};--r:${pos.r}deg;--card:${project.card.paper};--accent:${project.card.accent}`}
+          >
+            <span class="folder-card__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="folder-card__kind">{project.kind}</span>
+            <span class="folder-card__name">{project.name}</span>
+            <span class="folder-card__foot">
+              <span class="folder-card__dot" />
+              {project.status.label} · {project.year}
+            </span>
+          </span>
+        );
+      })
+    }
+  </span>
+
+  <span class="folder__front" aria-hidden="true">
+    <span class="folder__label">
+      <span class="mono">Selected work</span>
+      <span class="folder__label-count">{String(projects.length).padStart(2, '0')} projects</span>
+    </span>
+    <span class="pill folder__pill">
+      {hero.folderLabel}
+      <Icon name="arrow-right" size={16} />
+    </span>
+  </span>
+</a>
+
+<style>
+  .folder {
+    --grid-line: rgba(64, 92, 140, 0.16);
+    --grid-fine: rgba(64, 92, 140, 0.075);
+    position: relative;
+    display: block;
+    width: min(880px, 100%);
+    aspect-ratio: 880 / 420;
+    margin-inline: auto;
+    color: var(--ink);
+    text-decoration: none;
+    container-type: inline-size;
+    border-radius: 18px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .folder:focus-visible {
+    outline-offset: 8px;
+  }
+
+  .folder__back,
+  .folder__tab,
+  .folder__front {
+    background-color: #f4f1ea;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(var(--grid-fine) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+    background-size:
+      110px 110px,
+      110px 110px,
+      22px 22px,
+      22px 22px;
+    background-position: -1px -1px;
+  }
+
+  .folder__back {
+    position: absolute;
+    inset: 9% 1.5% 0;
+    border-radius: 2.2cqi;
+    background-color: #e7e1d4;
+    box-shadow: var(--shadow-paper);
+  }
+
+  .folder__tab {
+    position: absolute;
+    top: -4.6cqi;
+    left: 4cqi;
+    display: flex;
+    align-items: center;
+    height: 5cqi;
+    min-height: 26px;
+    padding: 0 2.4cqi;
+    border-radius: 1.6cqi 1.6cqi 0 0;
+    background-color: #e7e1d4;
+    color: var(--ink-2);
+    font-size: clamp(9px, 1.15cqi, 11.5px);
+  }
+
+  .folder__cards {
+    position: absolute;
+    inset: 0;
+  }
+
+  .folder-card {
+    position: absolute;
+    top: calc(var(--top) * 1cqi);
+    left: calc(var(--left) * 1cqi);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'num kind'
+      'name name'
+      'foot foot';
+    gap: 1.2cqi 1cqi;
+    width: 26cqi;
+    height: 36cqi;
+    padding: 2cqi 2.2cqi;
+    border-top: 0.55cqi solid var(--accent);
+    border-radius: 1.6cqi;
+    background: var(--card);
+    box-shadow:
+      0 1px 1px rgba(28, 20, 36, 0.08),
+      0 10px 22px -12px rgba(28, 20, 36, 0.35);
+    rotate: var(--r);
+    transition:
+      translate 0.55s var(--ease-out) calc(var(--i) * 40ms),
+      rotate 0.55s var(--ease-out) calc(var(--i) * 40ms),
+      opacity 0.3s ease;
+  }
+
+  .folder-card__num,
+  .folder-card__kind,
+  .folder-card__foot {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: clamp(8.5px, 1.1cqi, 11px);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .folder-card__num {
+    grid-area: num;
+  }
+
+  .folder-card__kind {
+    grid-area: kind;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .folder-card__name {
+    grid-area: name;
+    font-size: clamp(14px, 2.75cqi, 25px);
+    font-weight: 780;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .folder-card__foot {
+    grid-area: foot;
+    align-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.8cqi;
+    letter-spacing: 0.04em;
+  }
+
+  .folder-card__dot {
+    width: 0.8cqi;
+    height: 0.8cqi;
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .folder__front {
+    position: absolute;
+    inset: 19cqi 0 0;
+    border-radius: 2.4cqi;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 -12px 22px -16px rgba(28, 20, 36, 0.45),
+      var(--shadow-paper);
+    transition: translate 0.5s var(--ease-out);
+  }
+
+  .folder__label {
+    position: absolute;
+    top: 3.6cqi;
+    left: 4cqi;
+    display: grid;
+    gap: 0.5cqi;
+    padding: 1.4cqi 2cqi;
+    border-radius: 0.8cqi;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgba(28, 20, 36, 0.12);
+    rotate: -1.5deg;
+  }
+
+  .folder__label .mono {
+    font-size: clamp(9px, 1.15cqi, 11.5px);
+    color: var(--ink-2);
+  }
+
+  .folder__label-count {
+    font-size: clamp(13px, 1.9cqi, 18px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .folder__pill {
+    position: absolute;
+    left: 50%;
+    bottom: 5cqi;
+    min-height: 44px;
+    padding: 0 18px;
+    translate: -50% 0;
+    font-size: 0.96875rem;
+    font-weight: 620;
+  }
+
+  .folder__pill :global(svg) {
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  /* Hover and keyboard focus: the cards rise out of the folder. */
+  @media (hover: hover) and (pointer: fine) {
+    .folder:hover .folder-card {
+      translate: 0 -7cqi;
+      rotate: calc(var(--r) * 1.5);
+    }
+
+    .folder:hover .folder__front {
+      translate: 0 0.5cqi;
+    }
+
+    .folder:hover .folder__pill :global(svg) {
+      translate: 3px 0;
+    }
+  }
+
+  .folder:focus-visible .folder-card {
+    translate: 0 -7cqi;
+    rotate: calc(var(--r) * 1.5);
+  }
+
+  /* Click: the cards fly out before /work opens. */
+  .folder.is-opening .folder-card {
+    translate: 0 -46cqi;
+    rotate: calc(var(--r) * -1);
+    opacity: 0;
+    transition-duration: 0.38s;
+    transition-delay: calc(var(--i) * 25ms);
+  }
+
+  .folder.is-opening .folder__front {
+    translate: 0 1cqi;
+  }
+
+  /* Phones: a taller folder with the cards stacked like file tabs, so every
+     project name stays readable. */
+  @media (max-width: 640px) {
+    .folder {
+      aspect-ratio: 1 / 0.92;
+    }
+
+    .folder__back {
+      inset: 9% 1.5% 0;
+      border-radius: 4cqi;
+    }
+
+    .folder__tab {
+      top: -7cqi;
+      height: 7.5cqi;
+      border-radius: 3cqi 3cqi 0 0;
+      font-size: 10px;
+    }
+
+    .folder-card {
+      top: calc(12cqi + var(--i) * 8.6cqi);
+      left: calc(5cqi + var(--i) * 1.6cqi);
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'num name'
+        'kind kind'
+        'foot foot';
+      align-items: baseline;
+      gap: 1.4cqi 2.6cqi;
+      width: 85cqi;
+      height: 46cqi;
+      padding: 2.2cqi 4cqi;
+      border-top-width: 1cqi;
+      border-radius: 3cqi;
+      rotate: calc(var(--r) * 0.3);
+    }
+
+    .folder-card__num,
+    .folder-card__kind,
+    .folder-card__foot {
+      font-size: 10px;
+    }
+
+    .folder-card__kind {
+      text-align: left;
+    }
+
+    .folder-card__name {
+      font-size: clamp(15px, 4.8cqi, 20px);
+    }
+
+    .folder__front {
+      inset: 50cqi 0 0;
+      border-radius: 4cqi;
+    }
+
+    .folder__label {
+      top: 6cqi;
+      left: 6cqi;
+      padding: 2.4cqi 3.4cqi;
+      border-radius: 1.6cqi;
+    }
+
+    .folder__pill {
+      bottom: 7cqi;
+    }
+
+    .folder.is-opening .folder-card {
+      translate: 0 -70cqi;
+    }
+  }
+</style>

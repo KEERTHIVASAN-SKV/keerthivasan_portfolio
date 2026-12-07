@@ -1,0 +1,97 @@
+---
+/** "How I work": four tilted paper cards. */
+import PaperCard from '@components/paper/PaperCard.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import { principles } from '@content/principles';
+import { sections } from '@content/site';
+import { bandFor } from '@lib/bands';
+
+const band = bandFor('how-i-work');
+const tilts = [-2.2, 1.8, 1.2, -1.6];
+---
+
+<section class="section principles" id="how-i-work" aria-labelledby="how-title" data-sky-stage={band.stage} data-band style={band.style}>
+  <div class="container">
+    <SectionHeading id="how-title" eyebrow={sections.principles.eyebrow} title={sections.principles.title} ink={band.ink} />
+
+    <ol class="principles__grid" role="list">
+      {
+        principles.map((item, i) => (
+          <li class="principles__item" data-reveal style={`--reveal-i:${i % 2}`}>
+            <PaperCard as="article" tilt={tilts[i] ?? 0} detail={item.detail} detailSide={i === 3 ? 'left' : undefined} class="principle">
+              <h3 class="principle__title">
+                <Icon name={item.icon} size={22} class="principle__icon" />
+                {item.title}
+              </h3>
+              <hr class="dashed" />
+              <p class="principle__text">{item.text}</p>
+            </PaperCard>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .principles__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 40px;
+    width: min(100%, 860px);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A loose, desk-like rhythm: the right column sits a little lower. */
+  .principles__item:nth-child(even) {
+    margin-top: 48px;
+  }
+
+  .principles__item:nth-child(odd):not(:first-child) {
+    margin-top: -12px;
+  }
+
+  .principle {
+    height: 100%;
+    padding: 28px 30px 30px;
+  }
+
+  .principle__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--h3);
+    font-weight: 760;
+    letter-spacing: -0.025em;
+  }
+
+  .principle__title :global(.principle__icon) {
+    flex: none;
+    color: var(--ink-2);
+  }
+
+  .principle__text {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 640px) {
+    .principles__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      width: min(100%, 440px);
+    }
+
+    .principles__item:nth-child(n) {
+      margin-top: 0;
+    }
+
+    .principle {
+      padding: 24px 22px 26px;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import Base from '@layouts/Base.astro';
+import Hero from '@components/home/Hero.astro';
+import Principles from '@components/home/Principles.astro';
+import About from '@components/home/About.astro';
+import Experience from '@components/home/Experience.astro';
+import Toolkit from '@components/home/Toolkit.astro';
+import Contact from '@components/home/Contact.astro';
+import Footer from '@components/layout/Footer.astro';
+---
+
+<Base page="home" path="/">
+  <main id="main">
+    <Hero />
+    <Principles />
+    <About />
+    <Experience />
+    <Toolkit />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

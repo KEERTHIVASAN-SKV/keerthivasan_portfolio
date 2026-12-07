@@ -1,0 +1,227 @@
+---
+/** Home hero: status pill, copy-email pill, headline, the one CTA, and the folder. */
+import CopyEmail from '@components/ui/CopyEmail.astro';
+import Icon from '@components/ui/Icon.astro';
+import Folder from './Folder.astro';
+import { hero, site } from '@content/site';
+import { bandFor } from '@lib/bands';
+
+const band = bandFor('top');
+const words = hero.headline.split(' ');
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title" data-sky-stage={band.stage} data-band style={band.style}>
+  <div class="hero__corners">
+    <p class="pill hero__status">
+      <span class="hero__status-dot" aria-hidden="true"></span>
+      {site.status}
+    </p>
+    <CopyEmail variant="pill" icon label={site.email} class="hero__email" />
+  </div>
+
+  <div class="hero__copy container">
+    <p class="hero__note hand rise" style="--rise-i:0" data-ink={band.ink}>
+      {hero.note}
+      <svg class="hero__note-arrow" viewBox="0 0 48 36" aria-hidden="true" focusable="false">
+        <path
+          d="M4 6c10-2 22 1 28 9 3 4 4 9 3 14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+        <path
+          d="m29 24 6 6 5-7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </p>
+
+    <h1 id="hero-title" class="hero__title" data-ink={band.ink} data-ink-auto>
+      {
+        words.map((word, i) => (
+          <>
+            <span class="hero__word rise" style={`--rise-i:${i * 0.6 + 1}`}>
+              {word}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h1>
+
+    <p class="hero__sub rise" style="--rise-i:5" data-ink={band.ink} data-ink-auto>{hero.subline}</p>
+
+    <div class="hero__actions rise" style="--rise-i:6">
+      <CopyEmail />
+      <a class="btn btn--secondary" href={site.links.resume} target="_blank" rel="noopener">
+        <Icon name="file" size={17} />
+        {hero.resumeLabel}
+        <span class="sr-only">(PDF, opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero__folder container rise" style="--rise-i:7.5">
+    <Folder />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100svh;
+    padding-top: clamp(132px, 19vh, 200px);
+    padding-bottom: clamp(72px, 9vw, 128px);
+    text-align: center;
+  }
+
+  .hero__corners {
+    position: absolute;
+    inset: 22px var(--gutter) auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .hero__corners > :global(*) {
+    pointer-events: auto;
+  }
+
+  .hero__status {
+    min-height: 44px;
+    padding: 0 16px 0 14px;
+  }
+
+  .hero__status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--green);
+      animation: ping 2.6s var(--ease-out) infinite;
+    }
+  }
+
+  @keyframes ping {
+    0% {
+      opacity: 0.55;
+      scale: 1;
+    }
+    70%,
+    100% {
+      opacity: 0;
+      scale: 2.6;
+    }
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__note {
+    position: relative;
+    margin-bottom: 10px;
+    margin-right: clamp(40px, 14vw, 220px);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1;
+    rotate: -4deg;
+  }
+
+  .hero__note-arrow {
+    position: absolute;
+    top: 55%;
+    right: -46px;
+    width: 40px;
+    height: auto;
+  }
+
+  .hero__title {
+    max-width: 17ch;
+    font-size: var(--display);
+    line-height: 1.01;
+    letter-spacing: -0.045em;
+  }
+
+  .hero__word {
+    display: inline-block;
+  }
+
+  .hero__sub {
+    max-width: 46ch;
+    margin-top: clamp(16px, 2vw, 24px);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+
+  .hero__folder {
+    margin-top: clamp(56px, 9vh, 104px);
+  }
+
+  /* Without room for the corner pills, the status moves above the note and
+     the copy-email pill goes (the nav and hero already offer Email me). */
+  @media (max-width: 1179px) {
+    .hero {
+      padding-top: clamp(100px, 13vh, 140px);
+    }
+
+    .hero__corners {
+      position: static;
+      justify-content: center;
+      margin-bottom: clamp(28px, 5vh, 48px);
+    }
+
+    .hero__corners :global(.hero__email) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding-top: 92px;
+    }
+
+    .hero__status {
+      min-height: 36px;
+      font-size: 0.8125rem;
+    }
+
+    .hero__note {
+      margin-right: 56px;
+    }
+
+    .hero__note-arrow {
+      right: -40px;
+      width: 34px;
+    }
+
+    .hero__actions {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,321 @@
+---
+/** About: a short letter, a photo collage on taped polaroids, education and certifications. */
+import { Picture } from 'astro:assets';
+import PaperCard from '@components/paper/PaperCard.astro';
+import PaperDetail from '@components/paper/PaperDetail.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import TodoNote from '@components/ui/Todo.astro';
+import { about, certifications, photos } from '@content/about';
+import { sections } from '@content/site';
+import { isTodo } from '@content/types';
+import { bandFor } from '@lib/bands';
+
+const band = bandFor('about');
+const frames = [
+  { tilt: -4, tape: 'center' as const },
+  { tilt: 5, tape: 'right' as const },
+  { tilt: -2, tape: 'left' as const },
+];
+const shown = photos.slice(0, 3);
+---
+
+<section class="section about" id="about" aria-labelledby="about-title" data-sky-stage={band.stage} data-band style={band.style}>
+  <div class="container">
+    <SectionHeading id="about-title" eyebrow={sections.about.eyebrow} title={sections.about.title} ink={band.ink} />
+
+    <div class="about__layout">
+      <div class="about__collage" data-reveal>
+        {
+          shown.map((photo, i) => {
+            const frame = frames[i] ?? frames[0]!;
+            return (
+              <figure class={`polaroid polaroid--${i + 1}`} style={`--tilt:${frame.tilt}deg`}>
+                <PaperDetail kind="tape" side={frame.tape} />
+                {isTodo(photo) ? (
+                  <div class="polaroid__placeholder">
+                    <TodoNote todo={photo} />
+                  </div>
+                ) : (
+                  <>
+                    <Picture
+                      src={photo.src}
+                      alt={photo.alt}
+                      formats={['avif', 'webp']}
+                      widths={[280, 420, 560, 760]}
+                      sizes="(min-width: 1025px) 300px, (min-width: 641px) 34vw, 56vw"
+                      width={560}
+                      height={700}
+                      loading="lazy"
+                      decoding="async"
+                      class="polaroid__img"
+                      style={photo.focus ? `object-position:${photo.focus}` : undefined}
+                    />
+                    {photo.caption && <figcaption class="polaroid__caption hand">{photo.caption}</figcaption>}
+                  </>
+                )}
+              </figure>
+            );
+          })
+        }
+      </div>
+
+      <div class="about__letter-wrap" data-reveal style="--reveal-i:1">
+        <PaperCard as="article" tilt={1.2} detail="pin" detailSide="center" class="letter">
+          <div class="letter__body">
+            {about.story.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          <p class="letter__signature hand">— {about.signature}</p>
+
+          <hr class="dashed" />
+
+          <dl class="letter__facts">
+            <div>
+              <dt class="mono">{about.education.label}</dt>
+              <dd>
+                {about.education.degree} · <abbr title={about.education.schoolFull}>{about.education.school}</abbr> · {about.education.years}
+              </dd>
+            </div>
+            {
+              certifications.enabled && certifications.items.length > 0 && (
+                <div>
+                  <dt class="mono">{certifications.title}</dt>
+                  <dd>
+                    <ul class="letter__list" role="list">
+                      {certifications.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+        </PaperCard>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(40px, 6vw, 88px);
+  }
+
+  /* Collage */
+  .about__collage {
+    position: relative;
+    height: clamp(460px, 40vw, 540px);
+  }
+
+  .polaroid {
+    position: absolute;
+    width: 62%;
+    padding: 10px 10px 0;
+    border-radius: 6px;
+    background: #fffdf9;
+    box-shadow: var(--shadow-paper);
+    rotate: var(--tilt);
+    transition:
+      rotate 0.5s var(--ease-out),
+      translate 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .polaroid:hover {
+      z-index: 5;
+      rotate: calc(var(--tilt) * 0.3);
+      translate: 0 -6px;
+      box-shadow: var(--shadow-paper-lift);
+    }
+  }
+
+  .polaroid--1 {
+    top: 0;
+    left: 6%;
+    z-index: 2;
+  }
+
+  .polaroid--2 {
+    top: 30%;
+    right: 0;
+    z-index: 3;
+    width: 50%;
+  }
+
+  .polaroid--3 {
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 46%;
+  }
+
+  .polaroid :global(.polaroid__img),
+  .polaroid__placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    border-radius: 3px;
+    object-fit: cover;
+  }
+
+  .polaroid__placeholder {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    border: 1.5px dashed rgba(64, 92, 140, 0.35);
+    background-color: #f4f1ea;
+    background-image:
+      linear-gradient(rgba(64, 92, 140, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 92, 140, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .polaroid__placeholder :global(.todo) {
+    font-size: 0.75rem;
+  }
+
+  .polaroid__caption {
+    padding: 8px 4px 12px;
+    font-size: 1.5rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .polaroid:not(:has(figcaption)) {
+    padding-bottom: 34px;
+  }
+
+  /* Letter */
+  .letter {
+    padding: clamp(28px, 4vw, 44px) clamp(24px, 4vw, 48px) clamp(26px, 3.5vw, 40px);
+  }
+
+  .letter__body {
+    display: grid;
+    gap: 1em;
+    max-width: 58ch;
+    color: var(--ink);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.62;
+  }
+
+  .letter__signature {
+    margin-top: 18px;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .letter__facts {
+    display: grid;
+    gap: 16px;
+  }
+
+  .letter__facts dt {
+    margin-bottom: 4px;
+    color: var(--ink-3);
+  }
+
+  .letter__facts dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .letter__facts abbr {
+    text-decoration: none;
+  }
+
+  .letter__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .letter__list li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .letter__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--peach);
+  }
+
+  /* Tablet and phone: collage as a loose row above the letter. */
+  @media (max-width: 1024px) {
+    .about__layout {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+
+    .about__collage {
+      width: min(100%, 640px);
+      height: auto;
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .polaroid,
+    .polaroid--1,
+    .polaroid--2,
+    .polaroid--3 {
+      position: relative;
+      inset: auto;
+      width: auto;
+    }
+
+    .polaroid--1 {
+      margin-right: -8%;
+    }
+
+    .polaroid--2 {
+      margin-top: 28px;
+    }
+
+    .polaroid--3 {
+      margin-left: -8%;
+      margin-top: 8px;
+    }
+
+    .letter-wrap,
+    .about__letter-wrap {
+      width: min(100%, 680px);
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about__collage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 420px);
+    }
+
+    .polaroid--3 {
+      display: none;
+    }
+
+    .polaroid--2 {
+      margin-top: 36px;
+    }
+
+    .polaroid__caption {
+      font-size: 1.25rem;
+    }
+  }
+</style>

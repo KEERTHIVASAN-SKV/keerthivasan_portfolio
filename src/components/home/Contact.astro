@@ -1,0 +1,255 @@
+---
+/** Contact on the night sky: headline and a postcard with the email CTA and links. */
+import CopyEmail from '@components/ui/CopyEmail.astro';
+import Icon from '@components/ui/Icon.astro';
+import Stamp from './Stamp.astro';
+import { sections, site } from '@content/site';
+import { bandFor } from '@lib/bands';
+
+const band = bandFor('contact');
+const copy = sections.contact;
+
+const links = [
+  { label: 'GitHub', detail: 'github.com/KEERTHIVASAN-SKV', href: site.links.github },
+  { label: 'LinkedIn', detail: 'linkedin.com/in/keerthivasan-sk', href: site.links.linkedin },
+  { label: 'Résumé', detail: 'PDF, one page', href: site.links.resume },
+];
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title" data-sky-stage={band.stage} data-band style={band.style}>
+  <div class="container">
+    <header class="contact__head">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="contact-title" class="contact__title" data-ink={band.ink} data-ink-auto>{copy.title}</h2>
+      <p class="contact__lede" data-ink={band.ink} data-ink-auto>{copy.lede}</p>
+    </header>
+
+    <div class="contact__card-wrap" data-reveal>
+      <article class="paper postcard" aria-label="Postcard with contact details">
+        <div class="postcard__message">
+          <h3 class="postcard__title hand">{copy.postcardTitle}</h3>
+          <p class="postcard__text">{copy.postcardText}</p>
+          <div class="postcard__actions">
+            <CopyEmail icon />
+          </div>
+          <p class="postcard__alt">
+            or write to <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
+
+        <div class="postcard__side">
+          <div class="postcard__stamp">
+            <Stamp />
+          </div>
+          <p class="postcard__to">
+            <span class="mono">To</span>
+            <span>{site.name}</span>
+            <span>{site.location}</span>
+          </p>
+          <ul class="postcard__links" role="list">
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.href} target="_blank" rel="noopener">
+                    <span class="postcard__link-label">{link.label}</span>
+                    <span class="postcard__link-detail mono">{link.detail}</span>
+                    <Icon name="arrow-up-right" size={16} />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: clamp(72px, 8vw, 120px);
+  }
+
+  .contact__head {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    margin-bottom: clamp(40px, 5vw, 64px);
+    text-align: center;
+  }
+
+  .contact__title {
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 1.2rem + 4vw, 4.75rem);
+    letter-spacing: -0.045em;
+  }
+
+  .contact__lede {
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+
+  .postcard {
+    --line: rgba(21, 19, 28, 0.16);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    width: min(100%, 920px);
+    min-height: 420px;
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 44px);
+    border-radius: 10px;
+    background-color: #fcf8f0;
+    rotate: -0.6deg;
+  }
+
+  .postcard__message {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: clamp(24px, 4vw, 44px);
+    border-right: 2px dashed var(--line);
+  }
+
+  .postcard__title {
+    font-size: clamp(2.25rem, 1.8rem + 1.5vw, 3rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .postcard__text {
+    max-width: 34ch;
+    color: var(--ink-2);
+  }
+
+  .postcard__actions {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .postcard__alt {
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .postcard__alt a {
+    color: var(--ink-2);
+    font-weight: 560;
+  }
+
+  .postcard__side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-left: clamp(24px, 4vw, 44px);
+  }
+
+  .postcard__stamp {
+    align-self: flex-end;
+    margin-bottom: 28px;
+  }
+
+  .postcard__to {
+    display: grid;
+    gap: 0;
+    margin-top: auto;
+  }
+
+  .postcard__to .mono {
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  .postcard__to span:not(.mono),
+  .postcard__links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .postcard__to span:not(.mono) {
+    font-weight: 620;
+  }
+
+  .postcard__links {
+    padding: 0;
+    list-style: none;
+  }
+
+  .postcard__links a {
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .postcard__link-label {
+    font-weight: 620;
+  }
+
+  .postcard__link-detail {
+    overflow: hidden;
+    color: var(--ink-3);
+    text-overflow: ellipsis;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .postcard__links a :global(svg) {
+    flex: none;
+    margin-left: auto;
+    transition: translate 0.25s var(--ease-out);
+  }
+
+  .postcard__links a:hover .postcard__link-label {
+    text-decoration: underline;
+  }
+
+  .postcard__links a:hover :global(svg) {
+    translate: 2px -2px;
+  }
+
+  @media (max-width: 760px) {
+    .postcard {
+      grid-template-columns: 1fr;
+      rotate: 0deg;
+    }
+
+    .postcard__message {
+      order: 2;
+      padding: 28px 0 0;
+      border-right: 0;
+      border-top: 2px dashed var(--line);
+    }
+
+    .postcard__side {
+      order: 1;
+      padding: 0 0 24px;
+    }
+
+    .postcard__stamp {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      margin: 0;
+    }
+
+    .postcard__stamp :global(.stamp) {
+      width: 70px;
+    }
+
+    .postcard__stamp :global(.postmark) {
+      top: 18px;
+      right: 34px;
+      width: 104px;
+    }
+
+    .postcard__to {
+      margin-top: 0;
+      padding-right: 96px;
+    }
+  }
+</style>
