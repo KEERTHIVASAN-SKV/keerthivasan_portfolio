@@ -10,7 +10,7 @@ const band = bandFor('top');
 const words = hero.headline.split(' ');
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" data-sky-stage={band.stage} data-band style={band.style}>
+<section class="hero" id="top" aria-labelledby="hero-title" data-sky-stage={band.stage} data-band data-anchor style={band.style}>
   <div class="hero__corners">
     <p class="pill hero__status">
       <span class="hero__status-dot" aria-hidden="true"></span>
@@ -39,7 +39,7 @@ const words = hero.headline.split(' ');
       </svg>
     </p>
 
-    <h1 id="hero-title" class="hero__title" data-ink={band.ink} data-ink-auto>
+    <h1 id="hero-title" class="hero__title" data-ink={band.ink} data-ink-auto data-anchor-title tabindex="-1">
       {
         words.map((word, i) => (
           <>

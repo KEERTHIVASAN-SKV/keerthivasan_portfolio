@@ -9,11 +9,11 @@ import { bandFor } from '@lib/bands';
 const band = bandFor('toolkit');
 ---
 
-<section class="section toolkit" id="toolkit" aria-labelledby="toolkit-title" data-sky-stage={band.stage} data-band style={band.style}>
+<section class="section toolkit" id="toolkit" aria-labelledby="toolkit-title" data-sky-stage={band.stage} data-band data-anchor style={band.style}>
   <div class="container-narrow">
     <SectionHeading id="toolkit-title" eyebrow={sections.toolkit.eyebrow} title={sections.toolkit.title} ink={band.ink} />
 
-    <div class="toolkit__card-wrap" data-reveal>
+    <div class="toolkit__card-wrap" data-reveal data-anchor-body>
       <div class="paper index-card">
         <header class="index-card__head">
           <span class="mono">Index card · Toolkit</span>

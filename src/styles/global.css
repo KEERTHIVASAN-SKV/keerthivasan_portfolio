@@ -36,7 +36,7 @@
   --text-lg: 1.0625rem;
   --text-xl: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
   --display: clamp(2.25rem, 1.2rem + 4.6vw, 5.5rem);
-  --h2: clamp(2rem, 1.25rem + 3.1vw, 4rem);
+  --h2: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
   --h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem);
 
   /* Space scale: 4 8 12 16 24 32 48 64 96 160 */
@@ -198,6 +198,20 @@ button {
 .section {
   position: relative;
   padding-block: var(--section-y);
+}
+
+/* Anchor jumps without JavaScript land with the section heading just below the
+   nav (html scroll-padding-top: 96px) rather than at the section's top padding.
+   src/scripts/anchors.ts refines this to centre the section's content. */
+.section[data-anchor] {
+  scroll-margin-top: calc(-1 * var(--section-y) - 4px);
+}
+
+/* Headings receive focus after an in-page jump so Tab continues from there.
+   They are not interactive, so they get no focus ring. */
+[data-anchor-title]:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .sr-only {

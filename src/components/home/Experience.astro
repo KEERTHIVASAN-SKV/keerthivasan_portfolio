@@ -12,11 +12,11 @@ const tilts = [-1.2, 1.4];
 const details = ['clip', 'pin'] as const;
 ---
 
-<section class="section experience" id="experience" aria-labelledby="experience-title" data-sky-stage={band.stage} data-band style={band.style}>
+<section class="section experience" id="experience" aria-labelledby="experience-title" data-sky-stage={band.stage} data-band data-anchor style={band.style}>
   <div class="container-narrow">
     <SectionHeading id="experience-title" eyebrow={sections.experience.eyebrow} title={sections.experience.title} ink={band.ink} />
 
-    <ol class="experience__list" role="list">
+    <ol class="experience__list" role="list" data-anchor-body>
       {
         experience.map((entry, i) => (
           <li data-reveal>

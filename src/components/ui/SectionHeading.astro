@@ -2,6 +2,8 @@
 /**
  * Section label pill + headline sitting directly on the sky. The headline's
  * ink follows the sky (data-ink-auto); `ink` is the no-JavaScript default.
+ * `data-anchor-head` / `data-anchor-title` are used by src/scripts/anchors.ts to
+ * position the section when it is opened from the nav.
  */
 import type { InkName } from '@lib/sky';
 
@@ -18,17 +20,17 @@ const { id, eyebrow, title, ink, align = 'center', level = 'h2' } = Astro.props;
 const Heading = level;
 ---
 
-<header class:list={['section-heading', `section-heading--${align}`]}>
+<header class:list={['section-heading', `section-heading--${align}`]} data-anchor-head>
   <p class="eyebrow">{eyebrow}</p>
-  <Heading id={id} class="section-heading__title" data-ink={ink} data-ink-auto>{title}</Heading>
+  <Heading id={id} class="section-heading__title" data-ink={ink} data-ink-auto data-anchor-title tabindex="-1">{title}</Heading>
   <slot />
 </header>
 
 <style>
   .section-heading {
     display: grid;
-    gap: 18px;
-    margin-bottom: clamp(40px, 5vw, 72px);
+    gap: 16px;
+    margin-bottom: clamp(32px, 3.5vw, 48px);
   }
 
   .section-heading--center {
@@ -43,5 +45,17 @@ const Heading = level;
   .section-heading__title {
     max-width: 18ch;
     font-size: var(--h2);
+  }
+
+  /* Laptop screens are wide but short: keep heading and content on one screen. */
+  @media (min-width: 1025px) and (max-height: 860px) {
+    .section-heading {
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .section-heading__title {
+      font-size: clamp(2rem, 1rem + 2.4vw, 3rem);
+    }
   }
 </style>

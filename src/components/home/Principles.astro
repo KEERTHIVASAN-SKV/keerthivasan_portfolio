@@ -11,11 +11,11 @@ const band = bandFor('how-i-work');
 const tilts = [-2.2, 1.8, 1.2, -1.6];
 ---
 
-<section class="section principles" id="how-i-work" aria-labelledby="how-title" data-sky-stage={band.stage} data-band style={band.style}>
+<section class="section principles" id="how-i-work" aria-labelledby="how-title" data-sky-stage={band.stage} data-band data-anchor style={band.style}>
   <div class="container">
     <SectionHeading id="how-title" eyebrow={sections.principles.eyebrow} title={sections.principles.title} ink={band.ink} />
 
-    <ol class="principles__grid" role="list">
+    <ol class="principles__grid" role="list" data-anchor-body>
       {
         principles.map((item, i) => (
           <li class="principles__item" data-reveal style={`--reveal-i:${i % 2}`}>
