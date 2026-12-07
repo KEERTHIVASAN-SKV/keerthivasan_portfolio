@@ -1,0 +1,16 @@
+---
+/** A loud, clearly marked placeholder for content the owner still has to add. */
+import type { Todo } from '@content/types';
+
+interface Props {
+  todo: Todo;
+  class?: string;
+}
+
+const { todo, class: className } = Astro.props;
+---
+
+<span class:list={['todo', className]}>
+  <span class="todo__tag">TODO(owner):</span>
+  <span>{todo.todo}</span>
+</span>

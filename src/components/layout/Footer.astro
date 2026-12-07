@@ -1,0 +1,58 @@
+---
+/** Footer on the night sky. */
+import { site } from '@content/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p>{site.location} · © {year}</p>
+    <ul class="site-footer__links" role="list">
+      <li><a href={site.links.github} target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li>
+      <li><a href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+      <li><a href={site.links.resume} target="_blank" rel="noopener">Résumé<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 28px 0 36px;
+    color: var(--light-2);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(251, 248, 243, 0.14);
+  }
+
+  .site-footer__links {
+    display: flex;
+    gap: 4px 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--light);
+    text-decoration: none;
+  }
+
+  .site-footer__links a:hover {
+    text-decoration: underline;
+  }
+
+  :global(html[data-page='home']:not(.js)) .site-footer {
+    background: #070918;
+  }
+</style>

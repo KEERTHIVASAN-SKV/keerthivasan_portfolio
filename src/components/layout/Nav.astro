@@ -1,0 +1,251 @@
+---
+/**
+ * Floating pill navigation. On phones the links fold into a menu inside the
+ * same pill and "Email me" stays visible (behaviour in src/scripts/nav.ts).
+ */
+import Monogram from './Monogram.astro';
+import CopyEmail from '@components/ui/CopyEmail.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { PageKind } from '@layouts/Base.astro';
+
+interface Props {
+  page: PageKind;
+}
+
+const { page } = Astro.props;
+const onHome = page === 'home';
+
+const links = [
+  { label: 'Home', href: onHome ? '#top' : '/', current: onHome },
+  { label: 'Work', href: '/work', current: page === 'work' },
+  { label: 'About', href: onHome ? '#about' : '/#about', current: false },
+  { label: 'Contact', href: onHome ? '#contact' : '/#contact', current: false },
+];
+---
+
+<header class="site-header" data-site-header>
+  <nav class="nav" aria-label="Main" data-nav>
+    <a class="nav__logo" href={onHome ? '#top' : '/'} aria-label="Keerthivasan S, home">
+      <Monogram size={34} />
+    </a>
+
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
+      <span class="nav__toggle-label">Menu</span>
+      <span class="nav__toggle-icons" aria-hidden="true">
+        <Icon name="menu" size={18} class="nav__icon-open" />
+        <Icon name="close" size={18} class="nav__icon-close" />
+      </span>
+    </button>
+
+    <ul class="nav__links" id="nav-links" role="list" data-nav-links>
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <CopyEmail class="nav__email" />
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 16px 0 auto;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    padding-inline: 12px;
+    pointer-events: none;
+    view-transition-name: site-nav;
+  }
+
+  .nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    box-shadow:
+      0 0 0 1px rgba(21, 19, 28, 0.07),
+      0 2px 6px -2px rgba(21, 19, 28, 0.12);
+    pointer-events: auto;
+    transition: box-shadow 0.35s var(--ease-out);
+  }
+
+  .site-header[data-scrolled] .nav {
+    box-shadow:
+      0 0 0 1px rgba(21, 19, 28, 0.07),
+      0 4px 10px -4px rgba(21, 19, 28, 0.18),
+      0 18px 36px -16px rgba(21, 19, 28, 0.45);
+  }
+
+  .nav__logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: 4px;
+    border-radius: 14px;
+    transition: rotate 0.4s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav__logo:hover {
+      rotate: -6deg;
+    }
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-size: 0.96875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .nav__links a:hover {
+    background: rgba(21, 19, 28, 0.06);
+  }
+
+  .nav__links a[aria-current='page'] {
+    background: rgba(21, 19, 28, 0.07);
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+
+  /* Phones: logo, menu button and Email me in one pill. */
+  @media (max-width: 640px) {
+    .site-header {
+      inset-block-start: 12px;
+    }
+
+    .nav {
+      width: min(100%, 440px);
+    }
+
+    .nav__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-right: auto;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: rgba(21, 19, 28, 0.06);
+      font-size: 0.96875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav__toggle-icons {
+      display: inline-grid;
+    }
+
+    .nav__toggle-icons :global(svg) {
+      grid-area: 1 / 1;
+      transition: opacity 0.2s ease, rotate 0.3s var(--ease-out);
+    }
+
+    .nav__toggle-icons :global(.nav__icon-close) {
+      opacity: 0;
+      rotate: -45deg;
+    }
+
+    .nav[data-open] .nav__toggle-icons :global(.nav__icon-open) {
+      opacity: 0;
+      rotate: 45deg;
+    }
+
+    .nav[data-open] .nav__toggle-icons :global(.nav__icon-close) {
+      opacity: 1;
+      rotate: 0deg;
+    }
+
+    .nav__links {
+      position: absolute;
+      inset: calc(100% + 8px) 0 auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      margin: 0;
+      padding: 8px;
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow:
+        0 0 0 1px rgba(21, 19, 28, 0.07),
+        0 24px 48px -20px rgba(21, 19, 28, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      translate: 0 -6px;
+      transition:
+        opacity 0.2s ease,
+        translate 0.25s var(--ease-out),
+        visibility 0s linear 0.25s;
+    }
+
+    .nav[data-open] .nav__links {
+      opacity: 1;
+      visibility: visible;
+      translate: 0 0;
+      transition:
+        opacity 0.2s ease,
+        translate 0.25s var(--ease-out),
+        visibility 0s;
+    }
+
+    .nav__links a {
+      min-height: 48px;
+      padding: 0 16px;
+      font-size: 1.0625rem;
+    }
+
+    /* Without JavaScript the menu button cannot work, so show the links inline. */
+    :global(html:not(.js)) .nav {
+      flex-wrap: wrap;
+      border-radius: 24px;
+    }
+
+    :global(html:not(.js)) .nav__toggle {
+      display: none;
+    }
+
+    :global(html:not(.js)) .nav__links {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      order: 3;
+      width: 100%;
+      padding: 0;
+      box-shadow: none;
+      opacity: 1;
+      visibility: visible;
+      translate: none;
+    }
+  }
+</style>

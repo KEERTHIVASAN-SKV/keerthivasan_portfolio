@@ -1,0 +1,16 @@
+---
+/** Renders a list of Text items as paragraphs, showing TODO notes for placeholders. */
+import Todo from './Todo.astro';
+import { isTodo, type Text } from '@content/types';
+
+interface Props {
+  items: Text[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<div class:list={['prose', className]}>
+  {items.map((item) => (isTodo(item) ? <p><Todo todo={item} /></p> : <p>{item}</p>))}
+</div>

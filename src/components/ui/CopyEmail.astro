@@ -1,0 +1,83 @@
+---
+/**
+ * The site's one repeated call to action. It is a mailto link; with JavaScript
+ * a click copies the address instead and the label reads "Copied" for 1.5s
+ * (src/scripts/copy-email.ts). If copying fails, the mailto link opens.
+ */
+import Icon from './Icon.astro';
+import { site } from '@content/site';
+
+interface Props {
+  label?: string;
+  variant?: 'primary' | 'secondary' | 'pill';
+  /** Show the copy/check icon before the label. */
+  icon?: boolean;
+  class?: string;
+}
+
+const { label = 'Email me', variant = 'primary', icon = false, class: className } = Astro.props;
+---
+
+<a
+  href={`mailto:${site.email}`}
+  class:list={['copy-email', variant === 'pill' ? 'pill copy-email--pill' : ['btn', `btn--${variant}`], className]}
+  data-copy-email={site.email}
+>
+  {
+    icon && (
+      <span class="copy-email__icons" aria-hidden="true">
+        <Icon name="copy" size={16} class="copy-email__copy" />
+        <Icon name="check" size={16} class="copy-email__check" />
+      </span>
+    )
+  }
+  <span data-copy-text>{label}</span>
+</a>
+
+<style>
+  .copy-email--pill {
+    min-height: 44px;
+    padding: 0 16px 0 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      translate 0.18s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy-email--pill:hover {
+      translate: 0 -1px;
+    }
+  }
+
+  .copy-email__icons {
+    position: relative;
+    display: inline-grid;
+    width: 16px;
+    height: 16px;
+  }
+
+  .copy-email__icons :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.2s ease,
+      scale 0.25s var(--ease-out);
+  }
+
+  .copy-email__icons :global(.copy-email__check) {
+    opacity: 0;
+    scale: 0.6;
+    color: var(--green);
+  }
+
+  .copy-email[data-copied] .copy-email__icons :global(.copy-email__copy) {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  .copy-email[data-copied] .copy-email__icons :global(.copy-email__check) {
+    opacity: 1;
+    scale: 1;
+  }
+</style>

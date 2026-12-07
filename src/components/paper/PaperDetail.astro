@@ -1,0 +1,131 @@
+---
+/** One small hand-drawn detail per paper object: tape, a paperclip or a pin. */
+interface Props {
+  kind: 'tape' | 'clip' | 'pin';
+  side?: 'left' | 'center' | 'right';
+  /** Tape colour, any CSS colour. */
+  tone?: string;
+}
+
+const { kind, side = kind === 'tape' ? 'center' : 'right', tone } = Astro.props;
+---
+
+{
+  kind === 'tape' && (
+    <svg
+      class:list={['detail', 'detail--tape', `detail--${side}`]}
+      style={tone ? `--tape:${tone}` : undefined}
+      viewBox="0 0 96 28"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M3 2.5 6 6 3 9.5 6 13 3 16.5 6 20 3 23.5 4 26h88l1-2.5-3-3.5 3-3.5-3-3.5 3-3.5-3-3.5 3-3.5-1-2H4Z"
+        fill="var(--tape, rgba(238, 222, 186, 0.78))"
+      />
+      <path d="M8 7h80M8 14h80M8 21h80" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+    </svg>
+  )
+}
+{
+  kind === 'clip' && (
+    <svg class:list={['detail', 'detail--clip', `detail--${side}`]} viewBox="0 0 28 66" aria-hidden="true" focusable="false">
+      <path
+        d="M10 22v24a4 4 0 0 0 8 0V13a7 7 0 0 0-14 0v36a10 10 0 0 0 20 0V19"
+        fill="none"
+        stroke="#7f8493"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+      <path
+        d="M10 22v24a4 4 0 0 0 8 0V13a7 7 0 0 0-14 0v36a10 10 0 0 0 20 0V19"
+        fill="none"
+        stroke="#e6e8ee"
+        stroke-width="0.8"
+        stroke-linecap="round"
+        transform="translate(-0.6 -0.6)"
+      />
+    </svg>
+  )
+}
+{
+  kind === 'pin' && (
+    <svg class:list={['detail', 'detail--pin', `detail--${side}`]} viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+      <ellipse cx="15.5" cy="18.5" rx="7" ry="3.2" fill="rgba(40,20,30,0.22)" />
+      <circle cx="14" cy="13" r="8" fill="#9b3c33" />
+      <circle cx="13.3" cy="12.3" r="7" fill="#c9574d" />
+      <circle cx="11.2" cy="10" r="2.3" fill="rgba(255,255,255,0.7)" />
+    </svg>
+  )
+}
+
+<style>
+  .detail {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .detail--tape {
+    top: -13px;
+    width: 92px;
+    height: auto;
+    filter: drop-shadow(0 1px 1px rgba(60, 40, 20, 0.12));
+  }
+
+  .detail--tape.detail--center {
+    left: 50%;
+    translate: -50% 0;
+    rotate: -3deg;
+  }
+
+  .detail--tape.detail--left {
+    left: 18px;
+    rotate: -8deg;
+  }
+
+  .detail--tape.detail--right {
+    right: 18px;
+    rotate: 7deg;
+  }
+
+  .detail--clip {
+    top: -24px;
+    width: 22px;
+    height: auto;
+    rotate: 8deg;
+    filter: drop-shadow(1px 2px 1px rgba(30, 20, 40, 0.18));
+  }
+
+  .detail--clip.detail--right {
+    right: 30px;
+  }
+
+  .detail--clip.detail--left {
+    left: 30px;
+    rotate: -8deg;
+  }
+
+  .detail--clip.detail--center {
+    left: 50%;
+  }
+
+  .detail--pin {
+    top: -6px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .detail--pin.detail--center {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .detail--pin.detail--right {
+    right: 22px;
+  }
+
+  .detail--pin.detail--left {
+    left: 22px;
+  }
+</style>

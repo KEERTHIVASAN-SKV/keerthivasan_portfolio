@@ -1,0 +1,47 @@
+---
+/**
+ * Section label pill + headline sitting directly on the sky. The headline's
+ * ink follows the sky (data-ink-auto); `ink` is the no-JavaScript default.
+ */
+import type { InkName } from '@lib/sky';
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  ink: InkName;
+  align?: 'center' | 'start';
+  level?: 'h1' | 'h2';
+}
+
+const { id, eyebrow, title, ink, align = 'center', level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<header class:list={['section-heading', `section-heading--${align}`]}>
+  <p class="eyebrow">{eyebrow}</p>
+  <Heading id={id} class="section-heading__title" data-ink={ink} data-ink-auto>{title}</Heading>
+  <slot />
+</header>
+
+<style>
+  .section-heading {
+    display: grid;
+    gap: 18px;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+
+  .section-heading--center {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .section-heading--start {
+    justify-items: start;
+  }
+
+  .section-heading__title {
+    max-width: 18ch;
+    font-size: var(--h2);
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+/**
+ * Shared document shell: meta tags, fonts, sky background, navigation and the
+ * one client script bundle used by every page.
+ */
+import { Font } from 'astro:assets';
+import '@styles/global.css';
+import Sky from '@components/sky/Sky.astro';
+import Nav from '@components/layout/Nav.astro';
+import { site } from '@content/site';
+import { SKY_STAGES, NIGHT } from '@lib/sky';
+
+export type PageKind = 'home' | 'work' | 'case' | 'error';
+
+interface Props {
+  /** Page title without the site name. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Canonical path, e.g. "/work/sportizen". */
+  path: string;
+  page: PageKind;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, path, page, noindex = false } = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const canonical = path === '/' ? `${site.url}/` : `${site.url}${path}`;
+const ogImage = `${site.url}${site.ogImage.src}`;
+const night = page !== 'home';
+const themeColor = night ? site.themeColor.night : site.themeColor.dusk;
+const stages = SKY_STAGES.map((s) => [s.top, s.bottom]);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: `${site.url}/`,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressCountry: 'IN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Loyola ICAM College of Engineering and Technology' },
+  sameAs: [site.links.github, site.links.linkedin],
+};
+---
+
+<!doctype html>
+<html lang="en" data-page={page} data-sky-initial={night ? NIGHT : 0}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={themeColor} />
+    <meta name="color-scheme" content={night ? 'dark' : 'light'} />
+    <meta name="author" content={site.name} />
+
+    <meta property="og:type" content={page === 'case' ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(site.ogImage.width)} />
+    <meta property="og:image:height" content={String(site.ogImage.height)} />
+    <meta property="og:image:alt" content={site.ogImage.alt} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={site.ogImage.alt} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-hand" />
+    <Font cssVariable="--font-mono" />
+
+    {page === 'home' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+
+    <!--
+      Runs before first paint: marks JS as available and paints the starting sky.
+      On a night page reached from the home page, it starts from the sky the
+      visitor just left so the colour change reads as one continuous evening.
+    -->
+    <script is:inline define:vars={{ stages }}>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var last = stages.length - 1;
+        var p = Number(d.getAttribute('data-sky-initial')) || 0;
+        if (p === last && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          try {
+            var raw = sessionStorage.getItem('sky:handoff');
+            if (raw) {
+              sessionStorage.removeItem('sky:handoff');
+              var h = JSON.parse(raw);
+              if (Date.now() - h.t < 8000 && h.p >= 0 && h.p < last) {
+                p = h.p;
+                d.setAttribute('data-sky-from', String(p));
+              }
+            }
+          } catch (e) {}
+        }
+        var k = Math.min(Math.floor(p), last - 1);
+        if (p > 0 && p === Math.floor(p)) k = p - 1;
+        var s = d.style;
+        s.setProperty('--sky-a-top', stages[k][0]);
+        s.setProperty('--sky-a-bottom', stages[k][1]);
+        s.setProperty('--sky-b-top', stages[k + 1][0]);
+        s.setProperty('--sky-b-bottom', stages[k + 1][1]);
+        s.setProperty('--sky-t', String(p - k));
+        s.setProperty('--sky-p', String(p));
+      })();
+    </script>
+  </head>
+  <body class:list={[night && 'on-night']}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Sky mode={night ? 'night' : 'scroll'} />
+    <Nav page={page} />
+    <slot />
+    <div id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+---
+/**
+ * A sheet of paper: off-white, soft layered shadow, a slight tilt and at most
+ * one hand-drawn detail. On pointer devices it straightens and lifts on hover.
+ */
+import PaperDetail from './PaperDetail.astro';
+
+type Tag = 'div' | 'article' | 'section' | 'aside';
+
+interface Props {
+  /** Tilt in degrees, between -3 and 3. Reduced on small screens. */
+  tilt?: number;
+  detail?: 'tape' | 'clip' | 'pin' | 'none';
+  detailSide?: 'left' | 'center' | 'right';
+  as?: Tag;
+  hover?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { tilt = 0, detail = 'none', detailSide, as = 'div', hover = true, class: className, ...rest } = Astro.props;
+const Element = as;
+---
+
+<Element
+  class:list={['paper', 'paper-card', hover && 'paper-card--hover', className]}
+  style={`--tilt:${Math.max(-3, Math.min(3, tilt))}deg`}
+  {...rest}
+>
+  {detail !== 'none' && <PaperDetail kind={detail} side={detailSide} />}
+  <slot />
+</Element>
+
+<style>
+  .paper-card {
+    rotate: var(--tilt);
+    transition:
+      rotate 0.5s var(--ease-out),
+      translate 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .paper-card--hover:hover {
+      rotate: calc(var(--tilt) * 0.2);
+      translate: 0 -4px;
+      box-shadow: var(--shadow-paper-lift);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .paper-card {
+      rotate: calc(var(--tilt) * 0.35);
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+/**
+ * "Go back" pill for the work pages. Returns to the previous page with its
+ * scroll position when that page is the link target (src/scripts/back-link.ts),
+ * otherwise it is a normal link.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  label?: string;
+}
+
+const { href, label = 'Go back' } = Astro.props;
+---
+
+<div class="back">
+  <a class="pill back__pill" href={href} data-back-link>
+    <Icon name="arrow-left" size={16} />
+    {label}
+  </a>
+</div>
+
+<style>
+  .back {
+    position: absolute;
+    top: 22px;
+    right: var(--gutter);
+    z-index: 40;
+  }
+
+  .back__pill {
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    text-decoration: none;
+    transition: translate 0.18s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .back__pill:hover {
+      translate: -2px 0;
+    }
+  }
+
+  /* Below this width the floating nav needs the whole top bar. */
+  @media (max-width: 960px) {
+    .back {
+      position: static;
+      display: flex;
+      justify-content: flex-end;
+      width: min(100% - 2 * var(--gutter), var(--container));
+      margin: 84px auto 0;
+    }
+  }
+</style>
