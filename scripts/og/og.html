@@ -1,0 +1,229 @@
+<!doctype html>
+<!--
+  Source of public/og.jpg (1200 x 630). Rendered by scripts/make-og.mjs.
+  Same palette, fonts, monogram and paper language as the site.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OG image</title>
+    <style>
+      @font-face {
+        font-family: 'Inter Tight';
+        src: url('../../src/assets/fonts/InterTight-latin-wght.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        src: url('../../src/assets/fonts/GeistMono-latin-wght.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Caveat';
+        src: url('../../src/assets/fonts/Caveat-latin-600.woff2') format('woff2');
+        font-weight: 600;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        font-family: 'Inter Tight', sans-serif;
+        color: #15131c;
+        background: linear-gradient(180deg, #8693b3 0%, #b9a3aa 52%, #e5bca0 100%);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .cloud {
+        position: absolute;
+        filter: blur(1.2px) drop-shadow(0 10px 16px rgba(120, 90, 110, 0.18));
+      }
+
+      .pill {
+        position: absolute;
+        top: 30px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: #fbf8f3;
+        box-shadow: 0 0 0 1px rgba(21, 19, 28, 0.06), 0 8px 18px -10px rgba(21, 19, 28, 0.4);
+        font-size: 18px;
+        font-weight: 580;
+      }
+
+      .brand {
+        left: 36px;
+        padding-left: 6px;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #2c9a67;
+      }
+
+      .url {
+        right: 36px;
+        font-family: 'Geist Mono', monospace;
+        font-size: 15px;
+        font-weight: 500;
+        color: #3d3a48;
+      }
+
+      .copy {
+        position: absolute;
+        top: 112px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+
+      .note {
+        display: inline-block;
+        margin-right: 300px;
+        font-family: 'Caveat', cursive;
+        font-size: 34px;
+        font-weight: 600;
+        transform: rotate(-4deg);
+      }
+
+      h1 {
+        margin-top: 4px;
+        font-size: 86px;
+        font-weight: 790;
+        line-height: 1;
+        letter-spacing: -0.047em;
+      }
+
+      .sub {
+        margin-top: 18px;
+        font-size: 28px;
+        font-weight: 520;
+        letter-spacing: -0.01em;
+      }
+
+      .folder {
+        position: absolute;
+        left: 150px;
+        right: 150px;
+        bottom: -40px;
+        height: 170px;
+      }
+
+      .card {
+        position: absolute;
+        top: 0;
+        width: 232px;
+        height: 150px;
+        padding: 16px 18px;
+        border-top: 5px solid var(--accent);
+        border-radius: 14px;
+        background: var(--paper);
+        box-shadow: 0 1px 1px rgba(28, 20, 36, 0.08), 0 10px 22px -12px rgba(28, 20, 36, 0.4);
+      }
+
+      .card span {
+        display: block;
+        font-family: 'Geist Mono', monospace;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #3d3a48;
+      }
+
+      .card b {
+        display: block;
+        margin-top: 6px;
+        font-size: 24px;
+        font-weight: 780;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+      }
+
+      .front {
+        position: absolute;
+        left: -14px;
+        right: -14px;
+        bottom: 0;
+        height: 80px;
+        border-radius: 22px 22px 0 0;
+        background-color: #f4f1ea;
+        background-image:
+          linear-gradient(rgba(64, 92, 140, 0.16) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(64, 92, 140, 0.16) 1px, transparent 1px),
+          linear-gradient(rgba(64, 92, 140, 0.075) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(64, 92, 140, 0.075) 1px, transparent 1px);
+        background-size: 110px 110px, 110px 110px, 22px 22px, 22px 22px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -12px 22px -16px rgba(28, 20, 36, 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="cloud" style="left: -60px; top: 120px; width: 340px" viewBox="0 0 240 110" aria-hidden="true">
+      <path
+        d="M30 100C14 100 6 90 8 80C10 68 20 61 32 62C34 48 48 38 64 40C72 22 94 10 118 12C142 14 160 28 164 44C176 38 194 42 200 56C216 56 230 66 230 80C230 92 220 100 208 100Z"
+        fill="#fffaf7"
+        fill-opacity="0.9"
+      />
+    </svg>
+    <svg class="cloud" style="right: -40px; top: 250px; width: 300px" viewBox="0 0 240 120" aria-hidden="true">
+      <path
+        d="M34 110C16 110 6 100 8 88C10 76 22 68 36 70C36 52 52 40 70 42C76 22 96 8 120 10C148 12 166 30 168 52C178 44 196 44 206 54C214 62 216 70 214 76C228 78 236 88 234 98C232 106 224 110 214 110Z"
+        fill="#fffaf7"
+        fill-opacity="0.85"
+      />
+    </svg>
+
+    <div class="pill brand">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect width="32" height="32" rx="10" fill="#15131c" />
+        <circle cx="23.4" cy="16.2" r="2.6" fill="#f0b08a" />
+        <g fill="none" stroke="#fbf8f3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 8.6v14.8" />
+          <path d="M11.9 17.2 20 8.8" />
+          <path d="m14.9 14.4 6 8.9" />
+        </g>
+      </svg>
+      Keerthivasan S
+      <span class="dot" aria-hidden="true"></span>
+    </div>
+    <div class="pill url">keerthivasanportfolio.vercel.app</div>
+
+    <div class="copy">
+      <p class="note">hi, I’m Keerthivasan</p>
+      <h1>I build software<br />people actually use.</h1>
+      <p class="sub">Full-stack and AI engineering, from Chennai.</p>
+    </div>
+
+    <div class="folder" aria-hidden="true">
+      <div class="card" style="left: 10px; transform: rotate(-4deg); --paper: #e6eedf; --accent: #3f7a5a">
+        <span>01 · Live</span><b>SportiZen</b>
+      </div>
+      <div class="card" style="left: 228px; top: -10px; transform: rotate(2.2deg); --paper: #e8e1f1; --accent: #6b4fa0">
+        <span>02 · Built</span><b>QuizGen AI</b>
+      </div>
+      <div class="card" style="left: 444px; top: 4px; transform: rotate(-1.6deg); --paper: #f3e6d4; --accent: #a5612b">
+        <span>03 · In development</span><b>DIPLOMAT</b>
+      </div>
+      <div class="card" style="left: 660px; top: -6px; transform: rotate(3.4deg); --paper: #dde7f1; --accent: #2f5f8f">
+        <span>04 · Internship</span><b>Bluestock IPO</b>
+      </div>
+      <div class="front"></div>
+    </div>
+  </body>
+</html>
