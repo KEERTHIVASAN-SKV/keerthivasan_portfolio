@@ -1,0 +1,55 @@
+---
+import Base from '@layouts/Base.astro';
+import Icon from '@components/ui/Icon.astro';
+import Footer from '@components/layout/Footer.astro';
+---
+
+<Base page="error" title="Page not found" description="This page does not exist." path="/404" noindex>
+  <main id="main" class="lost container-narrow">
+    <p class="mono lost__code" data-ink="light">404</p>
+    <h1 class="lost__title" data-ink="light">This page drifted off into the night.</h1>
+    <p class="lost__text" data-ink="light">The link may be old, or the address has a typo.</p>
+    <div class="lost__actions">
+      <a class="btn btn--primary" href="/">
+        <Icon name="arrow-left" size={16} />
+        Back home
+      </a>
+      <a class="btn btn--secondary" href="/work">See the work</a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    min-height: 78vh;
+    align-content: center;
+    padding-top: 120px;
+    text-align: center;
+  }
+
+  .lost__code {
+    font-size: 0.875rem;
+  }
+
+  .lost__title {
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+    letter-spacing: -0.04em;
+  }
+
+  .lost__text {
+    font-size: var(--text-xl);
+  }
+
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+/** One project on /work: the window, then name, line, tags, status and actions. */
+import Icon from '@components/ui/Icon.astro';
+import StatusBadge from '@components/ui/StatusBadge.astro';
+import ProjectWindow from './ProjectWindow.astro';
+import type { Project } from '@content/types';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+const visit = project.links.visit;
+---
+
+<article class="project" aria-labelledby={`project-${project.slug}`}>
+  <ProjectWindow project={project} eager={index === 0} />
+
+  <div class="project__info" data-reveal>
+    <div class="project__text">
+      <p class="project__kicker mono">
+        <span>{number}</span>
+        <span aria-hidden="true">/</span>
+        <span>{project.kind}</span>
+      </p>
+      <h2 id={`project-${project.slug}`} class="project__name">{project.name}</h2>
+      <p class="project__summary">{project.summary}</p>
+    </div>
+
+    <div class="project__side">
+      <div class="project__meta">
+        <StatusBadge status={project.status} />
+        <span class="mono project__year">{project.year}</span>
+      </div>
+      <ul class="tags" role="list" aria-label="Stack">
+        {project.tags.map((tag) => <li class="tag">{tag}</li>)}
+      </ul>
+      <div class="project__actions">
+        <a class="btn btn--primary" href={`/work/${project.slug}`}>
+          Case study<span class="sr-only">: {project.name}</span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="btn btn--secondary" href={visit.href} target="_blank" rel="noopener">
+          {visit.label}<span class="sr-only">: {project.name} (opens in a new tab)</span>
+          <Icon name="arrow-up-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    gap: clamp(22px, 3vw, 32px);
+  }
+
+  .project__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px clamp(32px, 5vw, 72px);
+    color: var(--light);
+  }
+
+  .project__kicker {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--light-2);
+  }
+
+  .project__name {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    letter-spacing: -0.035em;
+  }
+
+  .project__summary {
+    max-width: 52ch;
+    margin-top: 14px;
+    color: var(--light-2);
+    font-size: 1.0625rem;
+  }
+
+  .project__side {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding-top: 4px;
+  }
+
+  .project__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project__year {
+    color: var(--light-2);
+  }
+
+  .project__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 860px) {
+    .project__info {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

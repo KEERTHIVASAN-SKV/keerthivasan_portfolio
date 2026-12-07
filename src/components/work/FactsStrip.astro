@@ -1,0 +1,134 @@
+---
+/** Facts strip for a case study: role, type, year, stack and links. */
+import Icon from '@components/ui/Icon.astro';
+import TodoNote from '@components/ui/Todo.astro';
+import { isTodo, type Project } from '@content/types';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const links = [project.links.visit, ...(project.links.others ?? [])];
+---
+
+<dl class="paper facts">
+  <div class="facts__cell">
+    <dt class="mono">Role</dt>
+    <dd>{isTodo(project.role) ? <TodoNote todo={project.role} /> : project.role}</dd>
+  </div>
+  <div class="facts__cell">
+    <dt class="mono">Type</dt>
+    <dd>{project.kind}</dd>
+  </div>
+  <div class="facts__cell">
+    <dt class="mono">Year</dt>
+    <dd>{project.year}</dd>
+  </div>
+  <div class="facts__cell facts__cell--wide">
+    <dt class="mono">Stack</dt>
+    <dd>
+      <ul class="tags" role="list">
+        {project.stack.map((item) => <li class="tag">{item}</li>)}
+      </ul>
+    </dd>
+  </div>
+  <div class="facts__cell facts__cell--wide">
+    <dt class="mono">Links</dt>
+    <dd>
+      <ul class="facts__links" role="list">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener">
+                {link.label}
+                <Icon name="arrow-up-right" size={15} />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </dd>
+  </div>
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .facts__cell {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .facts__cell:not(:nth-child(3)):not(.facts__cell--wide) {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .facts__cell--wide {
+    grid-column: 1 / -1;
+  }
+
+  .facts__cell:last-child {
+    border-bottom: 0;
+  }
+
+  .facts dt {
+    color: var(--ink-3);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .facts__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    margin-block: -10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .facts__links a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .facts__cell:nth-child(1) {
+      grid-column: 1 / -1;
+      border-right: 0;
+    }
+
+    .facts__cell:nth-child(2) {
+      border-right: 1px solid var(--hairline);
+    }
+
+    .facts__cell:nth-child(3) {
+      border-right: 0;
+    }
+  }
+</style>

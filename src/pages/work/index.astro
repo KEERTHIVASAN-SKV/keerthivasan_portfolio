@@ -1,0 +1,76 @@
+---
+import Base from '@layouts/Base.astro';
+import BackPill from '@components/ui/BackPill.astro';
+import ProjectEntry from '@components/work/ProjectEntry.astro';
+import EmptySlot from '@components/work/EmptySlot.astro';
+import Footer from '@components/layout/Footer.astro';
+import { projects } from '@content/projects';
+import { workPage } from '@content/site';
+
+const names = projects.map((p) => p.name);
+const description = `Selected work by Keerthivasan S: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
+---
+
+<Base page="work" title="Work" description={description} path="/work">
+  <BackPill href="/" />
+  <main id="main" class="work">
+    <header class="work__header container">
+      <h1 class="work__title" data-ink="light" data-ink-auto>{workPage.title}</h1>
+      <p class="work__lede" data-ink="light" data-ink-auto>{workPage.lede}</p>
+    </header>
+
+    <ol class="work__list container" role="list">
+      {
+        projects.map((project, index) => (
+          <li>
+            <ProjectEntry project={project} index={index} />
+          </li>
+        ))
+      }
+      <li>
+        <EmptySlot />
+      </li>
+    </ol>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .work {
+    padding-bottom: var(--section-y);
+  }
+
+  .work__header {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding-top: clamp(128px, 16vh, 176px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+    text-align: center;
+  }
+
+  .work__title {
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+    letter-spacing: -0.04em;
+  }
+
+  .work__lede {
+    max-width: 44ch;
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+
+  .work__list {
+    display: grid;
+    gap: clamp(96px, 10vw, 152px);
+    max-width: 1040px;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 960px) {
+    .work__header {
+      padding-top: 32px;
+    }
+  }
+</style>

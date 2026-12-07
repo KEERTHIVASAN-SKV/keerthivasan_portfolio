@@ -1,0 +1,201 @@
+---
+/**
+ * A browser-like frame holding a real screenshot, or a clearly labelled
+ * placeholder until one exists. Never a mock-up of the product.
+ */
+import { Picture } from 'astro:assets';
+import TodoNote from '@components/ui/Todo.astro';
+import type { Project } from '@content/types';
+
+interface Props {
+  project: Project;
+  /** Load the screenshot eagerly (first window on the page). */
+  eager?: boolean;
+  /** Show the caption under the frame. */
+  caption?: boolean;
+}
+
+const { project, eager = false, caption = true } = Astro.props;
+const { screenshot, placeholder, address } = project.window;
+---
+
+<figure class="window" data-reveal>
+  <div class="window__frame">
+    <div class="window__bar" aria-hidden="true">
+      <span class="window__dots"><i></i><i></i><i></i></span>
+      <span class="window__address">{address}</span>
+      <span class="window__spacer"></span>
+    </div>
+    <div class="window__view" data-parallax={screenshot ? '' : undefined}>
+      {
+        screenshot ? (
+          <Picture
+            src={screenshot.src}
+            alt={screenshot.alt}
+            formats={['avif', 'webp']}
+            widths={[640, 960, 1280, 1600, 2080]}
+            sizes="(min-width: 1140px) 1040px, 92vw"
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : 'auto'}
+            decoding="async"
+            class="window__img"
+          />
+        ) : (
+          <div class="window__placeholder">
+            <span class="window__placeholder-name" aria-hidden="true">
+              {project.name}
+            </span>
+            <span class="mono window__placeholder-label">Screenshot</span>
+            {placeholder && <TodoNote todo={placeholder} />}
+          </div>
+        )
+      }
+    </div>
+  </div>
+  {caption && screenshot && <figcaption class="window__caption mono">{screenshot.caption}</figcaption>}
+</figure>
+
+<style>
+  .window {
+    margin: 0;
+  }
+
+  .window__frame {
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 2px 4px rgba(0, 0, 0, 0.2),
+      0 30px 60px -24px rgba(0, 0, 0, 0.7);
+  }
+
+  .window__bar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 0 16px;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .window__dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .window__dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d9a196;
+  }
+
+  .window__dots i:nth-child(2) {
+    background: #dfc286;
+  }
+
+  .window__dots i:nth-child(3) {
+    background: #a6c294;
+  }
+
+  .window__address {
+    overflow: hidden;
+    max-width: 52ch;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .window__view {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: #0d1020;
+  }
+
+  .window__view :global(.window__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    scale: 1.06;
+    translate: 0 var(--shift, 0%);
+    will-change: translate;
+  }
+
+  .window__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px;
+    background-color: #f4f1ea;
+    background-image:
+      linear-gradient(rgba(64, 92, 140, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 92, 140, 0.14) 1px, transparent 1px),
+      linear-gradient(rgba(64, 92, 140, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 92, 140, 0.06) 1px, transparent 1px);
+    background-size:
+      110px 110px,
+      110px 110px,
+      22px 22px,
+      22px 22px;
+    text-align: center;
+  }
+
+  .window__placeholder-name {
+    color: rgba(21, 19, 28, 0.14);
+    font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .window__placeholder-label {
+    color: var(--ink-3);
+  }
+
+  .window__caption {
+    margin-top: 12px;
+    color: var(--light-2);
+    font-size: 0.6875rem;
+    text-align: right;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 640px) {
+    .window__frame {
+      border-radius: 12px;
+    }
+
+    .window__bar {
+      grid-template-columns: auto minmax(0, 1fr);
+      height: 38px;
+      padding: 0 12px;
+    }
+
+    .window__spacer {
+      display: none;
+    }
+
+    .window__dots i {
+      width: 9px;
+      height: 9px;
+    }
+
+    .window__placeholder :global(.todo) {
+      font-size: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/** The dashed slot at the end of /work, with a handwritten note. */
+import Icon from '@components/ui/Icon.astro';
+import { site, workPage } from '@content/site';
+---
+
+<div class="slot" data-reveal>
+  <p class="slot__note hand">{workPage.emptySlot}</p>
+  <a class="slot__link" href={site.links.github} target="_blank" rel="noopener">
+    {workPage.emptySlotLink}
+    <Icon name="arrow-up-right" size={16} />
+    <span class="sr-only">(opens in a new tab)</span>
+  </a>
+</div>
+
+<style>
+  .slot {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    min-height: clamp(220px, 26vw, 320px);
+    padding: 32px;
+    border: 2px dashed rgba(251, 248, 243, 0.28);
+    border-radius: 18px;
+    color: var(--light);
+    text-align: center;
+  }
+
+  .slot__note {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+    line-height: 1.05;
+    rotate: -2deg;
+  }
+
+  .slot__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--light-2);
+    font-weight: 560;
+    text-decoration: none;
+  }
+
+  .slot__link:hover {
+    color: var(--light);
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,261 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '@layouts/Base.astro';
+import BackPill from '@components/ui/BackPill.astro';
+import Icon from '@components/ui/Icon.astro';
+import Prose from '@components/ui/Prose.astro';
+import StatusBadge from '@components/ui/StatusBadge.astro';
+import TodoNote from '@components/ui/Todo.astro';
+import ProjectWindow from '@components/work/ProjectWindow.astro';
+import FactsStrip from '@components/work/FactsStrip.astro';
+import FlowSketch from '@components/work/FlowSketch.astro';
+import Footer from '@components/layout/Footer.astro';
+import { getNextProject, projects } from '@content/projects';
+import { isTodo, type Project } from '@content/types';
+
+export const getStaticPaths = (() =>
+  projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, index },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const next = getNextProject(project.slug);
+const inProgress = project.status.kind === 'in-development';
+const study = project.caseStudy;
+---
+
+<Base page="case" title={project.name} description={project.summary} path={`/work/${project.slug}`}>
+  <BackPill href="/work" />
+  <main id="main" class="case">
+    <header class="case__header container-narrow">
+      <p class="case__eyebrow mono" data-ink="light" data-ink-auto>
+        Case study · {String(index + 1).padStart(2, '0')} of {String(projects.length).padStart(2, '0')}
+      </p>
+      <h1 class="case__title" data-ink="light" data-ink-auto>{project.name}</h1>
+      <p class="case__summary" data-ink="light" data-ink-auto>{project.summary}</p>
+      <div class="case__meta">
+        <StatusBadge status={project.status} />
+        <span class="mono case__kind">{project.kind} · {project.year}</span>
+      </div>
+    </header>
+
+    <div class="case__window container">
+      <ProjectWindow project={project} eager />
+    </div>
+
+    <div class="container-narrow case__body">
+      <FactsStrip project={project} />
+
+      <article class="paper case__doc">
+        <section class="case__section" aria-labelledby="case-problem">
+          <h2 id="case-problem" class="case__h2"><span class="mono">01</span> The problem</h2>
+          <Prose items={study.problem} />
+        </section>
+
+        <hr class="dashed" />
+
+        <section class="case__section" aria-labelledby="case-built">
+          <h2 id="case-built" class="case__h2">
+            <span class="mono">02</span>
+            {inProgress ? 'What I’m building' : 'What I built'}
+          </h2>
+          <ul class="case__list" role="list">
+            {study.built.map((item) => <li>{isTodo(item) ? <TodoNote todo={item} /> : item}</li>)}
+          </ul>
+          {study.architecture && <FlowSketch caption={study.architecture.caption} steps={study.architecture.steps} />}
+        </section>
+
+        <hr class="dashed" />
+
+        <section class="case__section" aria-labelledby="case-differently">
+          <h2 id="case-differently" class="case__h2"><span class="mono">03</span> What I’d do differently</h2>
+          <Prose items={study.differently} />
+        </section>
+
+        <hr class="dashed" />
+
+        <section class="case__section" aria-labelledby="case-status">
+          <h2 id="case-status" class="case__h2"><span class="mono">04</span> Status and next steps</h2>
+          <Prose items={study.status} />
+        </section>
+      </article>
+
+      <nav class="case__next" aria-label="More work">
+        <a class="btn btn--secondary" href="/work">
+          <Icon name="arrow-left" size={16} />
+          All work
+        </a>
+        <a class="next-link" href={`/work/${next.slug}`}>
+          <span class="mono">Next project</span>
+          <span class="next-link__name">
+            {next.name}
+            <Icon name="arrow-right" size={20} />
+          </span>
+        </a>
+      </nav>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .case {
+    padding-bottom: clamp(72px, 9vw, 128px);
+  }
+
+  .case__header {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding-top: clamp(128px, 16vh, 176px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+    text-align: center;
+  }
+
+  .case__eyebrow {
+    opacity: 0.85;
+  }
+
+  .case__title {
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    letter-spacing: -0.04em;
+  }
+
+  .case__summary {
+    max-width: 52ch;
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+
+  .case__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .case__kind {
+    color: var(--light-2);
+  }
+
+  .case__window {
+    max-width: 1040px;
+  }
+
+  .case__body {
+    display: grid;
+    gap: 32px;
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+
+  .case__doc {
+    padding: clamp(28px, 5vw, 56px);
+  }
+
+  .case__section {
+    display: grid;
+    gap: 14px;
+  }
+
+  .case__section :global(.prose) {
+    display: grid;
+    gap: 0.9em;
+    color: var(--ink-2);
+  }
+
+  .case__h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+
+  .case__h2 .mono {
+    color: var(--ink-3);
+  }
+
+  .case__doc > :global(.dashed) {
+    margin: clamp(28px, 4vw, 40px) 0;
+  }
+
+  .case__list {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
+  }
+
+  .case__list li {
+    position: relative;
+    padding-left: 26px;
+  }
+
+  .case__list li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.5em;
+    width: 12px;
+    height: 7px;
+    border-left: 2px solid var(--green);
+    border-bottom: 2px solid var(--green);
+    rotate: -45deg;
+  }
+
+  .case__next {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-top: 16px;
+    color: var(--light);
+  }
+
+  .next-link {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--light);
+    text-align: right;
+    text-decoration: none;
+  }
+
+  .next-link .mono {
+    color: var(--light-2);
+  }
+
+  .next-link__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+  }
+
+  .next-link__name :global(svg) {
+    transition: translate 0.3s var(--ease-out);
+  }
+
+  .next-link:hover .next-link__name :global(svg) {
+    translate: 4px 0;
+  }
+
+  @media (max-width: 960px) {
+    .case__header {
+      padding-top: 32px;
+    }
+  }
+</style>

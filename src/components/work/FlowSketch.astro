@@ -1,0 +1,156 @@
+---
+/**
+ * A simple, hand-drawn-looking architecture sketch built from the project's
+ * content (content/projects.ts). Real text, so it stays readable and accessible.
+ */
+import type { FlowStep } from '@content/types';
+
+interface Props {
+  caption: string;
+  steps: FlowStep[];
+}
+
+const { caption, steps } = Astro.props;
+---
+
+<figure class="flow">
+  <ol class="flow__steps" role="list" aria-label={caption}>
+    {
+      steps.map((step) => (
+        <li class:list={['flow__step', step.loop && 'flow__step--loop']}>
+          <div class="flow__nodes" style={`--count:${step.nodes.length}`}>
+            {step.nodes.map((node) => (
+              <div class="flow__node">
+                <span class="flow__label">{node.label}</span>
+                {node.note && <span class="flow__note">{node.note}</span>}
+              </div>
+            ))}
+          </div>
+          {step.loop && (
+            <p class="flow__loop">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <path
+                  d="M19 8a7.5 7.5 0 1 0 1.5 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+                <path d="M20 3.5V8h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {step.loop}
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="flow__caption mono">{caption}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin: 28px 0 4px;
+    padding: clamp(20px, 3vw, 28px);
+    border-radius: 12px;
+    background-color: #f6f3ec;
+    background-image:
+      linear-gradient(rgba(64, 92, 140, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 92, 140, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  .flow__steps {
+    display: grid;
+    justify-items: center;
+    gap: 34px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow__step {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Arrow down to the next step. */
+  .flow__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -30px;
+    width: 12px;
+    height: 26px;
+    translate: -50% 0;
+    background:
+      linear-gradient(var(--ink-3), var(--ink-3)) center top / 1.5px calc(100% - 6px) no-repeat,
+      conic-gradient(from 135deg at 50% 100%, var(--ink-3) 90deg, transparent 0) center bottom / 10px 7px no-repeat;
+  }
+
+  .flow__nodes {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: 10px;
+    width: min(100%, calc(var(--count) * 210px));
+  }
+
+  .flow__node {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: 3px 3px 0 rgba(21, 19, 28, 0.12);
+    text-align: center;
+  }
+
+  .flow__label {
+    font-size: 0.9375rem;
+    font-weight: 680;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .flow__note {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .flow__step--loop .flow__node {
+    border-style: dashed;
+    border-color: var(--amber);
+    box-shadow: 3px 3px 0 rgba(194, 133, 42, 0.18);
+  }
+
+  .flow__loop {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #7a5212;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .flow__caption {
+    margin-top: 22px;
+    color: var(--ink-3);
+    text-align: center;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 520px) {
+    .flow__nodes {
+      grid-template-columns: 1fr;
+      width: min(100%, 280px);
+    }
+  }
+</style>
