@@ -4,9 +4,17 @@ node_modules/
 # Production build
 dist/
 
+# Astro generated types and caches
+.astro/
+
 # Environment variables
 .env
 .env.local
+.env.*.local
 
 # Logs
 npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
