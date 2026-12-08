@@ -112,6 +112,24 @@ body {
   background-color: #0b0e1f;
 }
 
+/* The home page's base layer: the whole dusk-to-night journey as one static
+   gradient (stops follow the sections). The live sky covers it; it shows in
+   overscroll areas, and it tells automated contrast checkers the truth, that
+   text sits on a gradient, rather than letting them measure against a flat
+   colour that is never behind it. */
+html[data-page='home'] body {
+  background-image: linear-gradient(
+    180deg,
+    #8693b3 0%,
+    #e5bca0 16%,
+    #ac7975 38%,
+    #4a537c 58%,
+    #1a1d3a 76%,
+    #0b0e1f 88%,
+    #070918 100%
+  );
+}
+
 h1,
 h2,
 h3,
@@ -269,7 +287,7 @@ html:not(.js) [data-band] {
    behind it (src/scripts/sky.ts), with a static default for no-JS. */
 [data-ink] {
   color: var(--fg, var(--ink));
-  transition: color 0.45s ease;
+  transition: color 0.3s ease;
 }
 
 [data-ink='dark'] {

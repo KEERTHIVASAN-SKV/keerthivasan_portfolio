@@ -15,7 +15,7 @@
  * Reduced motion: no parallax and no continuous interpolation. The sky changes
  * once per section with a short fade.
  */
-import { NIGHT, SKY_STAGES, pickInk, rgbToHex, skyAt, skyColorAt, type InkName } from '../lib/sky';
+import { NIGHT, SKY_STAGES, pickInkFor, rgbToHex, skyAt, skyColorAt, type InkName } from '../lib/sky';
 
 const HANDOFF_KEY = 'sky:handoff';
 const PARALLAX = 0.12;
@@ -70,13 +70,16 @@ export function initSky(): void {
     if (cloudsNight) cloudsNight.style.opacity = String(clamp((p - 1.6) / 1.2, 0, 1));
   };
 
+  // Judge each text block by the sky at both its top and bottom edge, so a
+  // tall heading never ends up with one end on a poor background.
   const paintInk = (p: number): void => {
     const scrollY = window.scrollY;
     for (const box of inkBoxes) {
-      const center = box.top + box.height / 2 - scrollY;
-      if (center < -box.height || center > vh + box.height) continue;
+      const top = box.top - scrollY;
+      const bottom = top + box.height;
+      if (bottom < -40 || top > vh + 40) continue;
       const now = box.el.dataset.ink as InkName | undefined;
-      const next = pickInk(skyColorAt(p, center / vh), now);
+      const next = pickInkFor([skyColorAt(p, top / vh), skyColorAt(p, bottom / vh)], now);
       if (next !== now) box.el.dataset.ink = next;
     }
   };

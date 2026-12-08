@@ -75,17 +75,22 @@ export const skyColorAt = (p: number, f: number): RGB => {
 };
 
 /**
- * The ink with the better contrast on a background. `current` adds a little
- * hysteresis so text does not flicker when it sits right on the boundary.
+ * The ink whose worst contrast across `backgrounds` is highest. Pass the sky
+ * colours at the top and bottom of a text block: the sky is a vertical
+ * gradient, so the worst case is at one of the two ends. `current` adds a
+ * little hysteresis so text does not flicker when it sits on the boundary.
  */
-export const pickInk = (bg: RGB, current?: InkName): InkName => {
-  const l = luminance(bg);
-  const onDark = contrast(INK_L.light, l);
-  const onLight = contrast(INK_L.dark, l);
+export const pickInkFor = (backgrounds: readonly RGB[], current?: InkName): InkName => {
+  const worst = (inkL: number): number => Math.min(...backgrounds.map((bg) => contrast(inkL, luminance(bg))));
+  const onDark = worst(INK_L.light);
+  const onLight = worst(INK_L.dark);
   if (current === 'dark' && onLight * 1.12 > onDark) return 'dark';
   if (current === 'light' && onDark * 1.12 > onLight) return 'light';
   return onLight >= onDark ? 'dark' : 'light';
 };
+
+/** The ink with the better contrast on a single background colour. */
+export const pickInk = (bg: RGB, current?: InkName): InkName => pickInkFor([bg], current);
 
 /** Ink for text sitting at the top of a section band (used without JavaScript). */
 export const staticInkForStage = (p: number): InkName => pickInk(skyColorAt(p, 0.25));

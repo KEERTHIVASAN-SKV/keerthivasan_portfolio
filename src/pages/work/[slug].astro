@@ -31,8 +31,8 @@ const study = project.caseStudy;
 ---
 
 <Base page="case" title={project.name} description={project.summary} path={`/work/${project.slug}`}>
-  <BackPill href="/work" />
   <main id="main" class="case">
+    <BackPill href="/work" />
     <header class="case__header container-narrow">
       <p class="case__eyebrow mono" data-ink="light" data-ink-auto>
         Case study · {String(index + 1).padStart(2, '0')} of {String(projects.length).padStart(2, '0')}

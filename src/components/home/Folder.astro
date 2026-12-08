@@ -23,12 +23,13 @@ const fan = [
   { left: 70, top: 6, r: 3.4 },
 ];
 const names = projects.map((p) => p.name);
-const label = `${hero.folderLabel}: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+// Read after the visible "View my work", so the link's name starts with its visible label.
+const projectList = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const years = [...new Set(projects.map((p) => p.year))].sort();
 const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` : years[0];
 ---
 
-<a class:list={['folder', className]} href="/work" aria-label={label} data-folder style={style}>
+<a class:list={['folder', className]} href="/work" data-folder style={style}>
   <span class="folder__back" aria-hidden="true">
     <span class="folder__tab mono">Work · {yearRange}</span>
   </span>
@@ -55,14 +56,15 @@ const yearRange = years.length > 1 ? `${years[0]}–${years.at(-1)?.slice(2)}` :
     }
   </span>
 
-  <span class="folder__front" aria-hidden="true">
-    <span class="folder__label">
+  <span class="folder__front">
+    <span class="folder__label" aria-hidden="true">
       <span class="mono">Selected work</span>
       <span class="folder__label-count">{String(projects.length).padStart(2, '0')} projects</span>
     </span>
     <span class="pill folder__pill">
       {hero.folderLabel}
       <Icon name="arrow-right" size={16} />
+      <span class="sr-only">: {projectList}</span>
     </span>
   </span>
 </a>
