@@ -17,7 +17,11 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Inter Tight',
       cssVariable: '--font-sans',
-      fallbacks: ['sans-serif'],
+      // Hand-tuned, weight-specific fallback faces live in src/styles/global.css.
+      // Astro's generated fallback uses one width for all weights, which makes
+      // bold headings wrap differently until the web font arrives.
+      fallbacks: ['Inter Tight Fallback', 'sans-serif'],
+      optimizedFallbacks: false,
       options: {
         variants: [
           {

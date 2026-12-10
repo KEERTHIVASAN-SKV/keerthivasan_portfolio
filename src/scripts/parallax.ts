@@ -10,14 +10,16 @@ export function initWindowParallax(): void {
   const update = (): void => {
     frame = 0;
     const vh = window.innerHeight;
-    for (const view of visible) {
+    // All reads first, then all writes, so the loop never forces a layout.
+    const shifts = [...visible].map((view) => {
       const rect = view.getBoundingClientRect();
       // 0 while the window is entering from below, 1 once it has passed the
       // top. The screenshot drifts up inside its frame by up to 5%, which the
       // 1.06 scale in ProjectWindow.astro keeps covered.
       const t = (vh - rect.top) / (vh + rect.height);
-      view.style.setProperty('--shift', `${(Math.max(0, Math.min(1, t)) * -5).toFixed(2)}%`);
-    }
+      return [view, `${(Math.max(0, Math.min(1, t)) * -5).toFixed(2)}%`] as const;
+    });
+    for (const [view, shift] of shifts) view.style.setProperty('--shift', shift);
   };
 
   const schedule = (): void => {

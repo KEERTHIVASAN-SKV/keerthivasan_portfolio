@@ -77,9 +77,12 @@ const person = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <!-- All three faces are on the first screen (headline, labels and the
+         handwritten note), so all three are preloaded. A face that arrives
+         after the first layout makes the browser lay the page out again. -->
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-hand" />
-    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-mono" preload />
+    <Font cssVariable="--font-hand" preload />
 
     {page === 'home' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
 
@@ -122,6 +125,7 @@ const person = {
     </script>
   </head>
   <body class:list={[night && 'on-night']}>
+    <div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <Sky mode={night ? 'night' : 'scroll'} />
     <Nav page={page} />

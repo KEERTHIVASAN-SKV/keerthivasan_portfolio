@@ -4,11 +4,15 @@ export function initNav(): void {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (!header || !nav) return;
 
-  const onScroll = (): void => {
-    header.toggleAttribute('data-scrolled', window.scrollY > 8);
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // Shadow once the page has scrolled: an 8px sentinel at the top of the page
+  // leaves the viewport. The observer reports after layout, so unlike reading
+  // scrollY it never forces one.
+  const sentinel = document.querySelector('[data-scroll-sentinel]');
+  if (sentinel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (entry) header.toggleAttribute('data-scrolled', !entry.isIntersecting);
+    }).observe(sentinel);
+  }
 
   const toggle = nav.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const panel = nav.querySelector<HTMLElement>('[data-nav-links]');

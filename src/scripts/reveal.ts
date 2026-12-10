@@ -1,31 +1,41 @@
 /**
- * Reveal on scroll: fade and rise once. Only elements that start below the
- * fold are hidden, and only after this script runs, so nothing stays invisible
- * if JavaScript fails and there is no flash of hidden content.
+ * Reveal on scroll: fade and rise once.
+ *
+ * Nothing is hidden up front. A first IntersectionObserver pass, which runs
+ * after the browser's own first layout (so no layout is forced), finds the
+ * elements that start off screen. Only those are hidden, and each is shown
+ * again the first time it scrolls into view. If JavaScript fails, everything
+ * simply stays visible.
  */
 export function initReveal(): void {
   const elements = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
   if (!elements.length || !('IntersectionObserver' in window)) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const fold = window.innerHeight * 0.92;
-  const pending = elements.filter((el) => el.getBoundingClientRect().top > fold);
-  if (!pending.length) return;
-
-  pending.forEach((el) => el.classList.add('reveal-pending'));
-  // Enable transitions on the next frame so hiding does not animate.
-  requestAnimationFrame(() => document.documentElement.classList.add('reveal-ready'));
-
-  const observer = new IntersectionObserver(
+  const reveal = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
+        reveal.unobserve(entry.target);
         entry.target.classList.remove('reveal-pending');
       }
     },
     { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
   );
 
-  pending.forEach((el) => observer.observe(el));
+  // Any part on screen at load counts as visible, and those elements are left alone.
+  const initial = new IntersectionObserver((entries) => {
+    let hidden = 0;
+    for (const entry of entries) {
+      initial.unobserve(entry.target);
+      if (entry.isIntersecting) continue;
+      entry.target.classList.add('reveal-pending');
+      reveal.observe(entry.target);
+      hidden++;
+    }
+    // Transitions go on only after hiding has been applied, so hiding never animates.
+    if (hidden) requestAnimationFrame(() => document.documentElement.classList.add('reveal-ready'));
+  });
+
+  elements.forEach((el) => initial.observe(el));
 }

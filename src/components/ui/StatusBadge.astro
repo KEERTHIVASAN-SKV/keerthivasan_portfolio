@@ -35,6 +35,7 @@ const { status, class: className } = Astro.props;
   }
 
   .status__dot {
+    position: relative;
     width: 7px;
     height: 7px;
     border-radius: 50%;
@@ -57,15 +58,28 @@ const { status, class: className } = Astro.props;
     --dot: #7c7789;
   }
 
+  /* "In development" pings a few times, then rests. Scale and opacity only,
+     so the browser can run it without repainting the page. */
   @media (prefers-reduced-motion: no-preference) {
-    .status--in-development .status__dot {
-      animation: pulse 2.4s ease-in-out infinite;
+    .status--in-development .status__dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: status-ping 2.4s var(--ease-out) 1.2s 4 both;
     }
   }
 
-  @keyframes pulse {
-    50% {
-      box-shadow: 0 0 0 4px rgba(194, 133, 42, 0.22);
+  @keyframes status-ping {
+    0% {
+      opacity: 0.5;
+      scale: 1;
+    }
+    70%,
+    100% {
+      opacity: 0;
+      scale: 2.6;
     }
   }
 </style>

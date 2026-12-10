@@ -57,15 +57,49 @@
   /* Shape and depth */
   --radius-card: 14px;
   --radius-pill: 999px;
-  --shadow-paper: 0 1px 1px rgba(28, 20, 36, 0.05), 0 3px 6px rgba(28, 20, 36, 0.06),
-    0 14px 28px -12px rgba(28, 20, 36, 0.28);
-  --shadow-paper-lift: 0 2px 2px rgba(28, 20, 36, 0.05), 0 8px 14px rgba(28, 20, 36, 0.08),
-    0 26px 44px -16px rgba(28, 20, 36, 0.36);
-  --shadow-pill: 0 0 0 1px rgba(21, 19, 28, 0.06), 0 1px 2px rgba(21, 19, 28, 0.08), 0 6px 16px -8px rgba(21, 19, 28, 0.3);
+  /* Two layers per shadow at most, with modest blur: every blurred shadow is
+     drawn separately, and on phones (or anywhere without a GPU) that cost adds
+     up across a page of paper. */
+  --shadow-paper: 0 1px 2px rgba(28, 20, 36, 0.08), 0 12px 24px -12px rgba(28, 20, 36, 0.3);
+  --shadow-paper-lift: 0 2px 4px rgba(28, 20, 36, 0.08), 0 22px 36px -16px rgba(28, 20, 36, 0.38);
+  --shadow-pill: 0 0 0 1px rgba(21, 19, 28, 0.07), 0 4px 10px -6px rgba(21, 19, 28, 0.32);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ==========================================================================
+   Fallback faces for Inter Tight
+   Shown until the web font arrives (and if it fails), sized so text takes the
+   same space and nothing shifts when the font swaps in. Inter Tight's bold
+   weights are much wider relative to Arial than its text weights, so each
+   weight band has its own face: Arial for text, Arial Bold for headings.
+   Widths were measured on the site's own copy; the line metrics reproduce
+   Inter Tight's (ascent 0.96875 em, descent 0.2412 em, no line gap), divided
+   by size-adjust. Liberation Sans and Helvetica share Arial's widths.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica');
+  font-weight: 100 599;
+  font-style: normal;
+  size-adjust: 97.8%;
+  ascent-override: 99.05%;
+  descent-override: 24.66%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold'), local('Helvetica-Bold');
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 97.6%;
+  ascent-override: 99.26%;
+  descent-override: 24.71%;
+  line-gap-override: 0%;
 }
 
 /* ==========================================================================
@@ -112,22 +146,16 @@ body {
   background-color: #0b0e1f;
 }
 
-/* The home page's base layer: the whole dusk-to-night journey as one static
-   gradient (stops follow the sections). The live sky covers it; it shows in
-   overscroll areas, and it tells automated contrast checkers the truth, that
-   text sits on a gradient, rather than letting them measure against a flat
-   colour that is never behind it. */
+/* Under the fixed sky the home page keeps a plain colour, which costs nothing
+   to draw, plus a 1px transparent image. Automated contrast checkers (axe,
+   Lighthouse) cannot see the fixed sky; the image tells them the background
+   is not that flat colour, so they mark text on the sky for review instead of
+   measuring it against a colour that is never behind it. Real contrast on
+   every sky stage is checked against the sky colours themselves. */
 html[data-page='home'] body {
-  background-image: linear-gradient(
-    180deg,
-    #8693b3 0%,
-    #e5bca0 16%,
-    #ac7975 38%,
-    #4a537c 58%,
-    #1a1d3a 76%,
-    #0b0e1f 88%,
-    #070918 100%
-  );
+  background-image: linear-gradient(transparent, transparent);
+  background-size: 1px 1px;
+  background-repeat: no-repeat;
 }
 
 h1,
@@ -244,6 +272,17 @@ button {
   border: 0;
 }
 
+/* Watched by src/scripts/nav.ts: once it leaves the viewport, the page has
+   scrolled and the nav gets its shadow. */
+.scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+}
+
 .skip-link {
   position: fixed;
   top: 12px;
@@ -339,8 +378,7 @@ html:not(.js) [data-band] {
   --btn-fg: var(--paper);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 2px rgba(0, 0, 0, 0.22),
-    0 8px 18px -8px rgba(21, 19, 28, 0.6);
+    0 6px 14px -7px rgba(21, 19, 28, 0.62);
 }
 
 .btn--secondary {
@@ -352,7 +390,7 @@ html:not(.js) [data-band] {
 .on-night .btn--primary {
   --btn-bg: var(--paper);
   --btn-fg: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.7);
 }
 
 .on-night .btn--secondary {
@@ -368,7 +406,7 @@ html:not(.js) [data-band] {
   }
 
   .btn--secondary:hover {
-    box-shadow: 0 0 0 1px rgba(21, 19, 28, 0.08), 0 2px 4px rgba(21, 19, 28, 0.08), 0 12px 24px -10px rgba(21, 19, 28, 0.35);
+    box-shadow: 0 0 0 1px rgba(21, 19, 28, 0.08), 0 10px 20px -10px rgba(21, 19, 28, 0.36);
   }
 
   .on-night .btn--secondary:hover {

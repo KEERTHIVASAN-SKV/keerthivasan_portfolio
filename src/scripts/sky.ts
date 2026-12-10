@@ -14,12 +14,21 @@
  *
  * Reduced motion: no parallax and no continuous interpolation. The sky changes
  * once per section with a short fade.
+ *
+ * Rendering cost: layout is first measured from a ResizeObserver callback, which
+ * runs after the browser has laid the page out, so start-up never forces an
+ * early layout. Each frame reads the scroll position once, before any writes
+ * (in Chromium, reading `scrollY` after a style change forces a layout). Layers
+ * that are fully transparent are hidden with their animations paused.
  */
 import { NIGHT, SKY_STAGES, pickInkFor, rgbToHex, skyAt, skyColorAt, type InkName } from '../lib/sky';
 
 const HANDOFF_KEY = 'sky:handoff';
 const PARALLAX = 0.12;
 const HANDOFF_MS = 1100;
+/** Clouds and twinkling stars fade in this long after the page has loaded. */
+const DECOR_DELAY_MS = 1200;
+const DECOR_FADE_MS = 1600;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(Math.max(v, min), max);
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
@@ -53,27 +62,42 @@ export function initSky(): void {
 
   let anchors: Anchor[] = [];
   let inkBoxes: InkBox[] = [];
-  let vh = window.innerHeight;
+  // Set by measure(); reading innerHeight here would force an early layout.
+  let vh = 0;
   let segment = -1;
   let current = Number(root.dataset.skyFrom ?? (scrollMode ? 0 : NIGHT));
   let shownStage = -1;
   let themeHex = '';
   let frame = 0;
+  /** False until the clouds have been let in after load. */
+  let decor = false;
+  const layerOpacity = new Map<HTMLElement, number>();
 
   const setVar = (name: string, value: string): void => sky.style.setProperty(name, value);
 
+  // A layer at zero opacity is hidden with its animations paused (data-off), so
+  // it costs nothing to draw. Writes only happen when the value changes.
+  const setLayer = (el: HTMLElement | null, opacity: number): void => {
+    if (!el) return;
+    const value = Math.round(opacity * 1000) / 1000;
+    if (layerOpacity.get(el) === value) return;
+    layerOpacity.set(el, value);
+    el.style.opacity = String(value);
+    el.toggleAttribute('data-off', value === 0);
+  };
+
   // Stars from the toolkit stage on. Bright clouds leave before any text needs
   // light ink; the darker night clouds take over from the experience stage.
+  // Keep in step with the CSS fallbacks in Sky.astro.
   const paintDecor = (p: number): void => {
-    if (stars) stars.style.opacity = String(clamp((p - 2.4) / 1.6, 0, 1));
-    if (cloudsDay) cloudsDay.style.opacity = String(clamp((1.25 - p) / 0.55, 0, 1));
-    if (cloudsNight) cloudsNight.style.opacity = String(clamp((p - 1.6) / 1.2, 0, 1));
+    setLayer(stars, clamp((p - 2.4) / 1.6, 0, 1));
+    setLayer(cloudsDay, decor ? clamp((1.25 - p) / 0.55, 0, 1) : 0);
+    setLayer(cloudsNight, decor ? clamp((p - 1.6) / 1.2, 0, 1) : 0);
   };
 
   // Judge each text block by the sky at both its top and bottom edge, so a
   // tall heading never ends up with one end on a poor background.
-  const paintInk = (p: number): void => {
-    const scrollY = window.scrollY;
+  const paintInk = (p: number, scrollY: number): void => {
     for (const box of inkBoxes) {
       const top = box.top - scrollY;
       const bottom = top + box.height;
@@ -94,7 +118,7 @@ export function initSky(): void {
   };
 
   /** Continuous mode: any fractional stage. */
-  const paint = (p: number): void => {
+  const paint = (p: number, scrollY: number): void => {
     current = clamp(p, 0, NIGHT);
     // An exact stage is drawn as the end of the previous pair so the next
     // change can fade in from it.
@@ -110,14 +134,14 @@ export function initSky(): void {
         setVar('--sky-b-bottom', b.bottom);
       }
     }
-    if (layerB) layerB.style.opacity = String(current - k);
+    setLayer(layerB, current - k);
     paintDecor(current);
-    paintInk(current);
+    paintInk(current, scrollY);
     paintTheme(current);
   };
 
   /** Reduced-motion mode: one sky per section, changed with a CSS fade. */
-  const paintStatic = (stage: number): void => {
+  const paintStatic = (stage: number, scrollY: number): void => {
     if (stage !== shownStage) {
       const from = shownStage < 0 ? stage : shownStage;
       shownStage = stage;
@@ -129,6 +153,9 @@ export function initSky(): void {
       setVar('--sky-b-top', rgbToHex(b.top));
       setVar('--sky-b-bottom', rgbToHex(b.bottom));
       if (layerB) {
+        // This path fades layer B itself, so it must be drawable.
+        layerOpacity.delete(layerB);
+        layerB.removeAttribute('data-off');
         layerB.style.transition = 'none';
         layerB.style.opacity = from === stage ? '1' : '0';
         void layerB.offsetWidth;
@@ -139,7 +166,7 @@ export function initSky(): void {
       paintDecor(stage);
       paintTheme(stage);
     }
-    paintInk(current);
+    paintInk(current, scrollY);
   };
 
   const measure = (): void => {
@@ -165,12 +192,12 @@ export function initSky(): void {
     });
   };
 
-  /** Stage for the current scroll position. */
-  const stageFromScroll = (snap: boolean): number => {
+  /** Stage for a scroll position. */
+  const stageFromScroll = (scrollY: number, snap: boolean): number => {
     const first = anchors[0];
     const last = anchors[anchors.length - 1];
     if (!first || !last) return 0;
-    const focus = window.scrollY + vh / 2;
+    const focus = scrollY + vh / 2;
     if (focus <= first.y) return first.stage;
     if (focus >= last.y) return last.stage;
     for (let i = 0; i < anchors.length - 1; i++) {
@@ -187,19 +214,20 @@ export function initSky(): void {
 
   const update = (): void => {
     frame = 0;
+    const scrollY = window.scrollY; // read once, before any writes
     if (!scrollMode) {
-      paintInk(current);
+      paintInk(current, scrollY);
       return;
     }
     if (reduce.matches) {
       sky.classList.add('sky-static');
       if (parallax) parallax.style.transform = '';
-      paintStatic(stageFromScroll(true));
+      paintStatic(stageFromScroll(scrollY, true), scrollY);
     } else {
       sky.classList.remove('sky-static');
       shownStage = -1;
-      paint(stageFromScroll(false));
-      if (parallax) parallax.style.transform = `translate3d(0, ${(-window.scrollY * PARALLAX).toFixed(1)}px, 0)`;
+      paint(stageFromScroll(scrollY, false), scrollY);
+      if (parallax) parallax.style.transform = `translate3d(0, ${(-scrollY * PARALLAX).toFixed(1)}px, 0)`;
     }
   };
 
@@ -207,10 +235,10 @@ export function initSky(): void {
     if (!frame) frame = requestAnimationFrame(update);
   };
 
-  measure();
-
+  // The first paint already shows the right starting sky (set before first
+  // paint in Base.astro), so nothing needs to happen until the page has been
+  // laid out and measured (see the ResizeObserver below).
   if (scrollMode) {
-    update();
     window.addEventListener('scroll', schedule, { passive: true });
     // Hand the current sky to the next page so the evening continues there.
     // Saved on click (before the navigation starts) with pagehide as a backup.
@@ -234,27 +262,44 @@ export function initSky(): void {
     const from = root.dataset.skyFrom;
     if (from !== undefined && !reduce.matches) {
       const start = Number(from);
-      const startTime = performance.now();
+      let startTime = -1;
       const tween = (now: number): void => {
+        if (startTime < 0) startTime = now;
         const t = clamp((now - startTime) / HANDOFF_MS, 0, 1);
-        paint(start + (NIGHT - start) * easeInOut(t));
+        paint(start + (NIGHT - start) * easeInOut(t), inkBoxes.length ? window.scrollY : 0);
         if (t < 1) requestAnimationFrame(tween);
         else delete root.dataset.skyFrom;
       };
-      paint(start);
       requestAnimationFrame(tween);
     } else {
-      paint(NIGHT);
+      paint(NIGHT, 0);
     }
     window.addEventListener('scroll', schedule, { passive: true });
   }
+
+  // Clouds and twinkling stars are left out of the first frames, so the
+  // browser's first rasterising work is only what the visitor reads. They
+  // fade in once the page has loaded and its entrance animation has finished.
+  const showDecor = (): void => {
+    decor = true;
+    sky.classList.add('sky--decor', 'sky--reveal');
+    paintDecor(current);
+    window.setTimeout(() => sky.classList.remove('sky--reveal'), DECOR_FADE_MS);
+  };
+  const scheduleDecor = (): void => {
+    window.setTimeout(() => requestAnimationFrame(showDecor), DECOR_DELAY_MS);
+  };
+  if (document.readyState === 'complete') scheduleDecor();
+  else window.addEventListener('load', scheduleDecor, { once: true });
 
   const remeasure = (): void => {
     measure();
     schedule();
   };
-  window.addEventListener('resize', remeasure);
+  // Fires once the page has first been laid out, and whenever its size changes.
   new ResizeObserver(remeasure).observe(document.body);
+  // The viewport height can change without the body resizing (mobile URL bar).
+  window.addEventListener('resize', remeasure);
   reduce.addEventListener('change', remeasure);
 
   // Back/forward cache restores the page as it was; re-read the layout anyway.

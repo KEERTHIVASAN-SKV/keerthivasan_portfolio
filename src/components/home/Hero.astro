@@ -106,6 +106,8 @@ const words = hero.headline.split(' ');
     background: var(--green);
   }
 
+  /* A few pings once the hero has settled, then still: a never-ending
+     animation would keep the screen redrawing for nothing. */
   @media (prefers-reduced-motion: no-preference) {
     .hero__status-dot::after {
       content: '';
@@ -113,7 +115,7 @@ const words = hero.headline.split(' ');
       inset: 0;
       border-radius: 50%;
       background: var(--green);
-      animation: ping 2.6s var(--ease-out) infinite;
+      animation: ping 2.6s var(--ease-out) 1.8s 3 both;
     }
   }
 
