@@ -1,8 +1,9 @@
 /**
  * The four projects shown on /work and their case studies (/work/[slug]).
  *
- * Facts come only from: the previous portfolio, the résumé (RESUME.pdf), and
- * the public GitHub READMEs of each repository. `sources` lists them per
+ * "The problem" uses only each project's description from the previous
+ * portfolio (brief 6.8). Other details come from the résumé (RESUME.pdf) and
+ * the public GitHub READMEs of each repository; `sources` lists them per
  * project. Anything still unknown is a `todo(...)` placeholder.
  */
 import sportizenShot from '@assets/projects/sportizen.jpg';
@@ -39,21 +40,21 @@ export const projects: Project[] = [
     card: { paper: '#e6eedf', accent: '#3f7a5a' },
     caseStudy: {
       problem: [
-        'SportiZen gives players, coaches and sports academies one place to connect.',
-        'Each group needs something different. Players want to build a profile and register for events, coaches handle connection requests from athletes, and academies run events and verify the athletes who sign up.',
+        'SportiZen is a sports networking platform where players, coaches and organizations connect.',
+        'Each of those groups uses the platform differently, so each gets its own role-based experience and its own dashboard.',
       ],
       built: [
-        'Role-based sign-up for players, coaches and academies, each with its own dashboard.',
-        'Events: academies publish them with venue, date, eligibility and a registration deadline, and players browse and register.',
+        'Role-based sign-up for players, coaches and organizations (such as sports academies), each with its own dashboard.',
+        'Events: organizations publish them with venue, date, eligibility and a registration deadline, and players browse and register.',
         'Athlete–coach connection requests that coaches can accept or decline.',
-        'Profile verification. Players upload a college ID or sports certificate, and academy reviewers approve or decline it by hand. There is no OCR or AI in this flow.',
+        'Profile verification. Players upload a college ID or sports certificate, and reviewers at an organization approve or decline it by hand. There is no OCR or AI in this flow.',
         'A sports feed with posts, likes, comments and follows, plus in-app notifications.',
         'A responsive React and TypeScript interface on top of Supabase authentication, database and storage.',
       ],
       architecture: {
         caption: 'How the parts fit together',
         steps: [
-          { nodes: [{ label: 'Player dashboard' }, { label: 'Coach dashboard' }, { label: 'Academy dashboard' }] },
+          { nodes: [{ label: 'Player dashboard' }, { label: 'Coach dashboard' }, { label: 'Organization dashboard' }] },
           { nodes: [{ label: 'React + TypeScript app', note: 'Vite, Tailwind CSS' }] },
           {
             nodes: [
@@ -100,8 +101,8 @@ export const projects: Project[] = [
     card: { paper: '#e8e1f1', accent: '#6b4fa0' },
     caseStudy: {
       problem: [
-        'Turning notes or a PDF into practice questions by hand takes time.',
-        'QuizGen AI takes learning material and turns it into an interactive quiz.',
+        'QuizGen AI turns learning material into interactive questions.',
+        'Rather than writing each question by hand, the app generates them through an LLM API.',
       ],
       built: [
         'Upload a PDF or paste text, then generate a quiz from it.',
@@ -161,11 +162,11 @@ export const projects: Project[] = [
     card: { paper: '#f3e6d4', accent: '#a5612b' },
     caseStudy: {
       problem: [
-        'In a multi-agent insurance claim workflow, one agent’s output becomes the next agent’s input.',
-        'If an agent passes on incomplete, ambiguous, contradictory or unsupported information, the mistake travels through the rest of the pipeline.',
+        'When AI agents handle insurance work, their outputs need checking before anything else relies on them.',
+        'DIPLOMAT is a validation gateway concept that verifies those outputs against machine-checkable contracts. Implementation is ongoing.',
       ],
       built: [
-        'A contract-enforcement gateway that sits between AI agents and checks every handoff against machine-checkable contracts.',
+        'A contract-enforcement gateway that sits between AI agents and checks each handoff against machine-checkable contracts, so incomplete, contradictory or unsupported data does not travel further down the workflow.',
         'Gate 1, VERITAS, checks the intake: bill line items must add up to the total, dates and patient names must match across documents, and extracted values must appear in the source.',
         'Gate 2, DIPLOMAT, checks the adjudication: every deduction must cite a policy clause, each deduction is recomputed independently, and the payable amount must equal the bill total minus deductions.',
         'When a check fails, the gate returns structured feedback so the agent can retry. Claims that still fail can be escalated to a human.',

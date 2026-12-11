@@ -44,6 +44,13 @@ All copy lives in `content/`. Components only render it.
 
 Lines marked `(draft)` are suggested wording to review.
 
+**Where the facts come from.** Everything comes from the previous site, except
+some project and experience details, which come from `RESUME.pdf` and the
+public GitHub READMEs. Each project's `sources` list in `content/projects.ts`
+says which. The About story and each case study's "The problem" use only
+facts from the previous site. The three certifications from the résumé are in
+`content/about.ts` but hidden (`enabled: false`).
+
 **Placeholders.** Anything still missing is written as `todo('...')`. It renders
 as a yellow `TODO(owner): ...` note so it can't be mistaken for real copy.
 Search the repo for `todo(` to find them all, and replace each with real text.
@@ -68,7 +75,9 @@ Search the repo for `todo(` to find them all, and replace each with real text.
 - **Without JavaScript:** every section shows a static colour band of its stage
   and "Email me" links open the mail app.
 - Fonts (Inter Tight, Caveat, Geist Mono) are self-hosted from `src/assets/fonts`
-  under the SIL Open Font License; Astro generates metric-matched fallbacks.
+  under the SIL Open Font License and preloaded. Inter Tight's fallback faces
+  are tuned by hand in `src/styles/global.css` so text keeps its size while
+  the font loads.
 
 ## Regenerating assets
 

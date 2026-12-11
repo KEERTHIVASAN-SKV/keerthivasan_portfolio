@@ -306,6 +306,19 @@ const showCertifications = certifications.enabled && certifications.items.length
     gap: 6px;
   }
 
+  /* Education only (certifications hidden): a slim strip centred under the row. */
+  .facts:not(.facts--two) {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .facts:not(.facts--two) .facts__item {
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: 6px 20px;
+  }
+
   .facts__item + .facts__item {
     padding-left: 40px;
     border-left: 2px dashed var(--rule);
@@ -427,6 +440,10 @@ const showCertifications = certifications.enabled && certifications.items.length
   @media (max-width: 640px) {
     .about__row {
       gap: 40px;
+    }
+
+    .facts:not(.facts--two) .facts__item {
+      grid-auto-flow: row;
     }
 
     .about__collage {
