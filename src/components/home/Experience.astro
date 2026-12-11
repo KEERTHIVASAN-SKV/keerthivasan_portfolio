@@ -22,7 +22,7 @@ const details = ['clip', 'pin'] as const;
           <li data-reveal>
             <PaperCard as="article" tilt={tilts[i] ?? 0} detail={details[i] ?? 'tape'} class="entry" aria-labelledby={`exp-${entry.id}`}>
               <div class="entry__meta">
-                <span class="mono entry__period">{entry.period ?? entry.kind}</span>
+                {entry.period && <span class="mono entry__period">{entry.period}</span>}
                 <span class="entry__badge">
                   {entry.kind}
                   {entry.mode && <span class="entry__mode">· {entry.mode}</span>}
@@ -81,6 +81,7 @@ const details = ['clip', 'pin'] as const;
   }
 
   .entry__badge {
+    margin-left: auto;
     display: inline-flex;
     gap: 5px;
     align-items: center;
