@@ -20,7 +20,7 @@ const { id, eyebrow, title, ink, align = 'center', level = 'h2' } = Astro.props;
 const Heading = level;
 ---
 
-<header class:list={['section-heading', `section-heading--${align}`]} data-anchor-head>
+<header class:list={['section-heading', `section-heading--${align}`]} data-anchor-head data-reveal>
   <p class="eyebrow">{eyebrow}</p>
   <Heading id={id} class="section-heading__title" data-ink={ink} data-ink-auto data-anchor-title tabindex="-1">{title}</Heading>
   <slot />
